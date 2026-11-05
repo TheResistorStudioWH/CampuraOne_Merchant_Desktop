@@ -45,13 +45,15 @@ class MainFlutterWindow: NSWindow {
   private var visionStatusItem: NSStatusItem?
   private var visionMenu: NSMenu?
   private var visionChannel: FlutterMethodChannel?
-  private var peopleInStore = 19
-  private var onlineOrders = 6
-  private var minutesPerOrder = 0.7
+  private var peopleInStore = 3
+  private var onlineOrders = 2
+  private var minutesPerOrder = 2.5
+  private var demoWaitMinutes: Int? = 2
   private var peopleValueLabel: NSTextField?
   private var ordersValueLabel: NSTextField?
   private var minutesValueLabel: NSTextField?
   private var estimateItem: NSMenuItem?
+  private var estimateNoteItem: NSMenuItem?
 
   override func awakeFromNib() {
     let flutterViewController = FlutterViewController()
@@ -106,12 +108,12 @@ class MainFlutterWindow: NSWindow {
     menu.addItem(heading)
     menu.addItem(NSMenuItem.separator())
 
-    let status = NSMenuItem(title: "当前正在监控 · 画面待接入", action: nil, keyEquivalent: "")
+    let status = NSMenuItem(title: "店内画面 · 演示", action: nil, keyEquivalent: "")
     status.isEnabled = false
     menu.addItem(status)
 
     let cameraItem = NSMenuItem()
-    cameraItem.view = makeCameraPlaceholder()
+    cameraItem.view = makeCameraPreview()
     menu.addItem(cameraItem)
     menu.addItem(NSMenuItem.separator())
 
@@ -129,8 +131,9 @@ class MainFlutterWindow: NSWindow {
     estimateItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
     estimateItem?.isEnabled = false
     menu.addItem(estimateItem!)
-    let note = NSMenuItem(title: "仅按线上待处理单及单工位估算；人数不计为订单", action: nil, keyEquivalent: "")
+    let note = NSMenuItem(title: "", action: nil, keyEquivalent: "")
     note.isEnabled = false
+    estimateNoteItem = note
     menu.addItem(note)
     menu.addItem(NSMenuItem.separator())
 
@@ -149,24 +152,27 @@ class MainFlutterWindow: NSWindow {
     return menu
   }
 
-  private func makeCameraPlaceholder() -> NSView {
+  private func makeCameraPreview() -> NSView {
     let view = NSView(frame: NSRect(x: 0, y: 0, width: 460, height: 176))
     view.wantsLayer = true
     view.layer?.cornerRadius = 10
-    view.layer?.backgroundColor = NSColor.controlBackgroundColor.withAlphaComponent(0.38).cgColor
+    view.layer?.masksToBounds = true
+    view.layer?.backgroundColor = NSColor(calibratedRed: 0.094, green: 0.125, blue: 0.114, alpha: 1).cgColor
 
-    func addLabel(_ title: String, frame: NSRect, size: CGFloat, color: NSColor) {
-      let label = NSTextField(labelWithString: title)
-      label.frame = frame
-      label.font = NSFont.systemFont(ofSize: size)
-      label.textColor = color
-      label.alignment = .center
-      view.addSubview(label)
-    }
-    addLabel("CAM 01 · 未接入", frame: NSRect(x: 12, y: 145, width: 436, height: 20), size: 11, color: .secondaryLabelColor)
-    addLabel("▧", frame: NSRect(x: 195, y: 80, width: 70, height: 48), size: 32, color: .secondaryLabelColor)
-    addLabel("监控画面预留区", frame: NSRect(x: 60, y: 53, width: 340, height: 24), size: 14, color: .labelColor)
-    addLabel("画面接入后将在此显示", frame: NSRect(x: 60, y: 29, width: 340, height: 20), size: 11, color: .secondaryLabelColor)
+    let imageView = NSImageView(frame: view.bounds)
+    let assetKey = FlutterDartProject.lookupKey(forAsset: "assets/demo/images/merchant-camera-students-v2.png")
+    imageView.image = NSImage(contentsOf: Bundle.main.bundleURL.appendingPathComponent(assetKey))
+    imageView.imageScaling = .scaleProportionallyUpOrDown
+    imageView.setAccessibilityLabel("店内场景演示图，三位学生正在选购商品")
+    view.addSubview(imageView)
+
+    let label = NSTextField(labelWithString: "CAM 01 · 演示画面")
+    label.frame = NSRect(x: 12, y: 145, width: 130, height: 20)
+    label.font = NSFont.systemFont(ofSize: 11)
+    label.textColor = .white
+    label.backgroundColor = NSColor.black.withAlphaComponent(0.6)
+    label.drawsBackground = true
+    view.addSubview(label)
     return view
   }
 
@@ -219,12 +225,15 @@ class MainFlutterWindow: NSWindow {
     let formatter = NumberFormatter()
     formatter.maximumFractionDigits = 2
     formatter.minimumFractionDigits = 0
-    let minutes = formatter.string(from: NSNumber(value: minutesPerOrder)) ?? "0.7"
+    let minutes = formatter.string(from: NSNumber(value: minutesPerOrder)) ?? "2.5"
     peopleValueLabel?.stringValue = "\(peopleInStore) 人"
     ordersValueLabel?.stringValue = "\(onlineOrders) 单"
     minutesValueLabel?.stringValue = "\(minutes) min"
-    let estimate = max(1, Int((Double(onlineOrders + 1) * minutesPerOrder).rounded()))
+    let estimate = demoWaitMinutes ?? max(1, Int((Double(onlineOrders + 1) * minutesPerOrder).rounded()))
     estimateItem?.title = "预计等待：约 \(estimate) 分钟"
+    estimateNoteItem?.title = demoWaitMinutes != nil
+      ? "演示预设等待时间；调整订单参数后重新试算"
+      : "仅按线上待处理单及单工位估算；人数不计为订单"
   }
 
   private func askForValue(title: String, current: String, decimal: Bool) -> String? {
@@ -267,6 +276,7 @@ class MainFlutterWindow: NSWindow {
       guard let value = self.askForValue(title: "线上单数", current: String(self.onlineOrders), decimal: false),
             let parsed = Int(value) else { return }
       self.onlineOrders = parsed
+      self.demoWaitMinutes = nil
       self.refreshVisionMenu()
     }
   }
@@ -277,14 +287,16 @@ class MainFlutterWindow: NSWindow {
       guard let value = self.askForValue(title: "每单时间", current: String(self.minutesPerOrder), decimal: true),
             let parsed = Double(value) else { return }
       self.minutesPerOrder = parsed
+      self.demoWaitMinutes = nil
       self.refreshVisionMenu()
     }
   }
 
   @objc private func resetVisionValues(_ sender: Any?) {
-    peopleInStore = 19
-    onlineOrders = 6
-    minutesPerOrder = 0.7
+    peopleInStore = 3
+    onlineOrders = 2
+    minutesPerOrder = 2.5
+    demoWaitMinutes = 2
     refreshVisionMenu()
   }
 

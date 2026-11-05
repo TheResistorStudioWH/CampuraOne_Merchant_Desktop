@@ -193,14 +193,14 @@ class _VisionDemoWindowState extends State<VisionDemoWindow> {
                       runSpacing: 8,
                       children: [
                         Text(
-                          '当前正在监控',
+                          '店内画面',
                           style: textTheme.headlineSmall?.copyWith(
                             fontWeight: FontWeight.w700,
                           ),
                         ),
                         Chip(
                           avatar: const Icon(Icons.science_outlined, size: 18),
-                          label: const Text('摄像头画面待接入'),
+                          label: const Text('演示画面'),
                           backgroundColor: scheme.tertiaryContainer,
                           side: BorderSide.none,
                         ),
@@ -208,13 +208,13 @@ class _VisionDemoWindowState extends State<VisionDemoWindow> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '这里将显示本店授权摄像头的画面；当前数值可由商家手动调整。',
+                      '当前展示店内场景示意图与演示数值，可由商家手动调整。',
                       style: textTheme.bodyMedium?.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),
                     ),
                     const SizedBox(height: 16),
-                    _CameraPlaceholder(height: contentWidth >= 720 ? 280 : 220),
+                    _CameraPreview(height: contentWidth >= 720 ? 280 : 220),
                     const SizedBox(height: 16),
                     Wrap(
                       spacing: 12,
@@ -256,7 +256,7 @@ class _VisionDemoWindowState extends State<VisionDemoWindow> {
                             Text('预计等待', style: textTheme.titleMedium),
                             const SizedBox(height: 8),
                             Text(
-                              '约 ${_model.roundedScenarioMinutes} 分钟',
+                              '约 ${_model.displayedWaitMinutes} 分钟',
                               key: const Key('vision-wait-estimate'),
                               style: textTheme.headlineMedium?.copyWith(
                                 color: scheme.primary,
@@ -265,8 +265,10 @@ class _VisionDemoWindowState extends State<VisionDemoWindow> {
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              '按 ${_model.onlineOrders} 笔线上待处理单、每单 ${_model.minutesPerOrder} 分钟、单工位且新增 1 单估算。'
-                              '店内人数不计为订单；线下订单和在制状态尚未接入，结果仅基于当前输入。',
+                              _model.demoWaitMinutes != null
+                                  ? '演示预设等待时间；调整线上单数或每单时间后，将按当前输入重新试算。'
+                                  : '按 ${_model.onlineOrders} 笔线上待处理单、每单 ${_model.minutesPerOrder} 分钟、单工位且新增 1 单估算。'
+                                        '店内人数不计为订单；线下订单和在制状态尚未接入，结果仅基于当前输入。',
                               style: textTheme.bodySmall?.copyWith(
                                 color: scheme.onSurfaceVariant,
                               ),
@@ -295,8 +297,8 @@ class _VisionDemoWindowState extends State<VisionDemoWindow> {
   }
 }
 
-class _CameraPlaceholder extends StatelessWidget {
-  const _CameraPlaceholder({required this.height});
+class _CameraPreview extends StatelessWidget {
+  const _CameraPreview({required this.height});
 
   final double height;
 
@@ -304,40 +306,29 @@ class _CameraPlaceholder extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Container(
-      key: const Key('vision-camera-placeholder'),
+      key: const Key('vision-camera-preview'),
       height: height,
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest,
+        color: const Color(0xFF18201D),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: scheme.outlineVariant),
       ),
       child: Stack(
         children: [
+          Positioned.fill(
+            child: Image.asset(
+              'assets/demo/images/merchant-camera-students-v2.png',
+              fit: BoxFit.contain,
+              semanticLabel: '店内场景演示图，三位学生正在选购商品',
+            ),
+          ),
           Positioned(
             top: 16,
             left: 16,
             child: Chip(
-              avatar: const Icon(Icons.videocam_off_outlined, size: 18),
-              label: const Text('CAM 01 · 未接入'),
-            ),
-          ),
-          Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.add_photo_alternate_outlined,
-                  size: 48,
-                  color: scheme.onSurfaceVariant,
-                ),
-                const SizedBox(height: 12),
-                Text('监控画面预留区', style: Theme.of(context).textTheme.titleMedium),
-                const SizedBox(height: 4),
-                Text(
-                  '画面接入后将在此显示',
-                  style: TextStyle(color: scheme.onSurfaceVariant),
-                ),
-              ],
+              avatar: const Icon(Icons.image_outlined, size: 18),
+              label: const Text('CAM 01 · 演示画面'),
             ),
           ),
         ],

@@ -6,10 +6,11 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   test('店内人数不作为订单重复计入等待估算', () {
     const inputs = VisionDemoModel();
-    expect(inputs.onlineScenarioMinutes, closeTo(4.9, 0.0001));
+    expect(inputs.onlineScenarioMinutes, closeTo(7.5, 0.0001));
+    expect(inputs.displayedWaitMinutes, 2);
     expect(
       inputs.copyWith(peopleInStore: 80).onlineScenarioMinutes,
-      closeTo(4.9, 0.0001),
+      closeTo(7.5, 0.0001),
     );
   });
 
@@ -20,15 +21,15 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(const VisionDemoApp());
-    expect(find.byKey(const Key('vision-camera-placeholder')), findsOneWidget);
-    expect(find.text('约 5 分钟'), findsOneWidget);
+    expect(find.byKey(const Key('vision-camera-preview')), findsOneWidget);
+    expect(find.text('约 2 分钟'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('vision-edit-线上单数')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('vision-manual-input')), '8');
     await tester.tap(find.text('应用'));
     await tester.pumpAndSettle();
-    expect(find.text('约 6 分钟'), findsOneWidget);
+    expect(find.text('约 23 分钟'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('vision-edit-店内人数')));
     await tester.pumpAndSettle();
@@ -36,7 +37,7 @@ void main() {
     await tester.tap(find.text('应用'));
     await tester.pumpAndSettle();
     expect(find.text('42'), findsOneWidget);
-    expect(find.text('约 6 分钟'), findsOneWidget);
+    expect(find.text('约 23 分钟'), findsOneWidget);
   });
 
   testWidgets('窄窗口仍可操作输入', (tester) async {
