@@ -1,3 +1,5 @@
+import '../../l10n/ui_strings.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -165,7 +167,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
     final appState = ref.watch(appControllerProvider);
     final catalog = appState.catalog;
     if (catalog == null) {
-      return const Center(child: Text('商品数据暂不可用'));
+      return Center(child: Text(UiStrings.of(context)!.productDataUnavailable));
     }
     final permittedShops = appState.session?.shopIds.toSet() ?? <int>{};
     final managedMainShops = catalog.mainShops
@@ -277,7 +279,8 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                             ),
                             WorkspaceResizeHandle(
                               key: const Key('product-resize-handle'),
-                              tooltip: '拖动调整商品列表宽度，双击恢复自动宽度',
+                              tooltip: UiStrings.of(context)!
+                                  .dragToResizeTheProductList,
                               onDrag: (delta) =>
                                   _updateListWidth(delta, constraints.maxWidth),
                               onDragEnd: () =>
@@ -397,7 +400,7 @@ class _ProductRoutePageState extends ConsumerState<ProductRoutePage> {
         : catalog.productById(widget.productId!);
     if (!widget.creating && product == null) {
       return _NotFound(
-        message: '该商品已不存在',
+        message: UiStrings.of(context)!.thisProductNoLongerExists,
         onBack: () => context.go('/products'),
       );
     }
@@ -472,18 +475,18 @@ class _ProductToolbar extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final categoryLabel = categoryId == null
-        ? '全部分类'
+        ? UiStrings.of(context)!.allCategories
         : categories
                   .where((category) => category.categoryId == categoryId)
                   .map((category) => category.categoryName)
                   .firstOrNull ??
-              '全部分类';
+              UiStrings.of(context)!.allCategories;
     final sortLabel = switch (sort) {
-      ProductSort.updatedDesc => '最近更新',
-      ProductSort.updatedAsc => '最早更新',
-      ProductSort.nameAsc => '名称升序',
-      ProductSort.priceAsc => '价格从低到高',
-      ProductSort.priceDesc => '价格从高到低',
+      ProductSort.updatedDesc => UiStrings.of(context)!.recentlyUpdated,
+      ProductSort.updatedAsc => UiStrings.of(context)!.oldestUpdatesFirst,
+      ProductSort.nameAsc => UiStrings.of(context)!.nameAZ,
+      ProductSort.priceAsc => UiStrings.of(context)!.priceLowToHigh,
+      ProductSort.priceDesc => UiStrings.of(context)!.priceHighToLow,
     };
 
     return Material(
@@ -501,7 +504,8 @@ class _ProductToolbar extends StatelessWidget {
                     focusNode: searchFocus,
                     onChanged: onSearchChanged,
                     decoration: InputDecoration(
-                      hintText: '搜索商品名称或介绍',
+                      hintText: UiStrings.of(context)!
+                          .searchProductNamesOrDescriptions,
                       prefixIcon: const Icon(Icons.search_rounded),
                       suffixIcon: searchController.text.isEmpty
                           ? const Padding(
@@ -512,7 +516,7 @@ class _ProductToolbar extends StatelessWidget {
                               ),
                             )
                           : IconButton(
-                              tooltip: '清空搜索',
+                              tooltip: UiStrings.of(context)!.clearSearch,
                               onPressed: () {
                                 searchController.clear();
                                 onSearchChanged('');
@@ -527,7 +531,7 @@ class _ProductToolbar extends StatelessWidget {
                   key: const Key('product-add'),
                   onPressed: onAdd,
                   icon: const Icon(Icons.add_rounded),
-                  label: const Text('新增商品'),
+                  label: Text(UiStrings.of(context)!.newProduct),
                 ),
               ],
             ),
@@ -542,11 +546,14 @@ class _ProductToolbar extends StatelessWidget {
                   _FilterMenu<int?>(
                     value: categoryId,
                     label: categoryLabel,
-                    tooltip: '按分类筛选',
+                    tooltip: UiStrings.of(context)!.filterByCategory,
                     icon: Icons.category_outlined,
                     active: categoryId != null,
                     options: [
-                      const _FilterOption(value: null, label: '全部分类'),
+                      _FilterOption(
+                        value: null,
+                        label: UiStrings.of(context)!.allCategories,
+                      ),
                       for (final category in categories)
                         _FilterOption(
                           value: category.categoryId,
@@ -564,33 +571,38 @@ class _ProductToolbar extends StatelessWidget {
                   _FilterMenu<ProductSort>(
                     value: sort,
                     label: sortLabel,
-                    tooltip: '更改排序',
+                    tooltip: UiStrings.of(context)!.changeSortOrder,
                     icon: Icons.swap_vert_rounded,
                     active: sort != ProductSort.updatedDesc,
-                    options: const [
+                    options: [
                       _FilterOption(
                         value: ProductSort.updatedDesc,
-                        label: '最近更新',
+                        label: UiStrings.of(context)!.recentlyUpdated,
                       ),
                       _FilterOption(
                         value: ProductSort.updatedAsc,
-                        label: '最早更新',
+                        label: UiStrings.of(context)!.oldestUpdatesFirst,
                       ),
-                      _FilterOption(value: ProductSort.nameAsc, label: '名称升序'),
+                      _FilterOption(
+                        value: ProductSort.nameAsc,
+                        label: UiStrings.of(context)!.nameAZ,
+                      ),
                       _FilterOption(
                         value: ProductSort.priceAsc,
-                        label: '价格从低到高',
+                        label: UiStrings.of(context)!.priceLowToHigh,
                       ),
                       _FilterOption(
                         value: ProductSort.priceDesc,
-                        label: '价格从高到低',
+                        label: UiStrings.of(context)!.priceHighToLow,
                       ),
                     ],
                     onChanged: onSortChanged,
                   ),
                   Chip(
                     avatar: const Icon(Icons.inventory_2_outlined, size: 18),
-                    label: Text('$resultCount 件'),
+                    label: Text(
+                      UiStrings.of(context)!.itemOtherItems(resultCount),
+                    ),
                     side: BorderSide.none,
                   ),
                 ],
@@ -620,14 +632,18 @@ class _ShopScopeMenu extends StatelessWidget {
     if (value.startsWith('main:')) {
       final id = int.tryParse(value.substring(5));
       final shop = mainShops.where((item) => item.shopId == id).firstOrNull;
-      return shop == null ? '全部管理范围' : '${shop.shopName} · 直营';
+      return shop == null
+          ? uiStrings.allManagedProducts
+          : uiStrings.direct((shop.shopName).toString());
     }
     if (value.startsWith('sub:')) {
       final id = int.tryParse(value.substring(4));
       final shop = subShops.where((item) => item.shopId == id).firstOrNull;
-      return shop == null ? '全部管理范围' : '${shop.shopName} · 代管';
+      return shop == null
+          ? uiStrings.allManagedProducts
+          : uiStrings.managed((shop.shopName).toString());
     }
-    return '全部管理范围';
+    return uiStrings.allManagedProducts;
   }
 
   @override
@@ -639,8 +655,8 @@ class _ShopScopeMenu extends StatelessWidget {
           onPressed: () => onChanged('all'),
           child: _ScopeMenuItemContent(
             icon: Icons.admin_panel_settings_outlined,
-            title: '全部可管理商品',
-            subtitle: '主账号的完整管理范围',
+            title: UiStrings.of(context)!.allManagedProducts2,
+            subtitle: UiStrings.of(context)!.allProductsAccessibleToThisAccount,
             selected: value == 'all',
           ),
         ),
@@ -652,7 +668,7 @@ class _ShopScopeMenu extends StatelessWidget {
             child: _ScopeMenuItemContent(
               icon: Icons.storefront_rounded,
               title: mainShop.shopName,
-              subtitle: '主商户直营 · 当前主账号',
+              subtitle: UiStrings.of(context)!.directCatalogParentAccount,
               selected: value == 'main:${mainShop.shopId}',
             ),
           ),
@@ -665,7 +681,8 @@ class _ShopScopeMenu extends StatelessWidget {
               child: _ScopeMenuItemContent(
                 icon: Icons.subdirectory_arrow_right_rounded,
                 title: subShop.shopName,
-                subtitle: '子商户独立账号 · 主商户可代管',
+                subtitle: UiStrings.of(context)!
+                    .separateBranchAccountManagedByThe,
                 selected: value == 'sub:${subShop.shopId}',
                 indented: true,
               ),
@@ -673,7 +690,7 @@ class _ShopScopeMenu extends StatelessWidget {
         ],
       ],
       builder: (context, controller, child) => Tooltip(
-        message: '按主商户管理范围筛选',
+        message: UiStrings.of(context)!.filterByMerchantOwnership,
         child: FilterChip(
           key: const Key('product-scope-filter'),
           selected: value != 'all',
@@ -919,7 +936,7 @@ class _ProductListTile extends StatelessWidget {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          '¥${product.priceAsDecimal}',
+                          formatCatalogPrice(product.price),
                           style: TextStyle(
                             color: selected
                                 ? scheme.onSecondaryContainer
@@ -931,7 +948,7 @@ class _ProductListTile extends StatelessWidget {
                     ),
                     const SizedBox(height: 7),
                     Text(
-                      '${category?.categoryName ?? '未分类'}  ·  ${subShop == null ? '主店直营' : '代管 · ${subShop.shopName}'}',
+                      '${category?.categoryName ?? UiStrings.of(context)!.uncategorized}  ·  ${subShop == null ? UiStrings.of(context)!.directCatalog : UiStrings.of(context)!.managed2((subShop.shopName).toString())}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.bodySmall
@@ -978,7 +995,7 @@ class ProductDetailsPane extends StatelessWidget {
     final category = catalog.categoryById(value.categoryId);
     final mainShop = catalog.mainShopById(value.mainShopId);
     final subShop = catalog.subShopById(value.subShopId);
-    final dateFormat = DateFormat('yyyy年MM月dd日 HH:mm');
+    final dateFormat = DateFormat.yMMMd(intlUiLocale).add_jm();
 
     return Column(
       children: [
@@ -993,7 +1010,7 @@ class ProductDetailsPane extends StatelessWidget {
             children: [
               if (showBack) ...[
                 IconButton(
-                  tooltip: '返回商品列表 (Esc)',
+                  tooltip: UiStrings.of(context)!.backToProductsEsc,
                   onPressed: onBack,
                   icon: const Icon(Icons.arrow_back_rounded),
                 ),
@@ -1001,13 +1018,13 @@ class ProductDetailsPane extends StatelessWidget {
               ],
               Expanded(
                 child: Text(
-                  '商品详情',
+                  UiStrings.of(context)!.productDetails,
                   style: Theme.of(context).textTheme.titleMedium
                       ?.copyWith(fontWeight: FontWeight.w700),
                 ),
               ),
               IconButton.filledTonal(
-                tooltip: '删除商品',
+                tooltip: UiStrings.of(context)!.deleteProduct,
                 onPressed: onDelete,
                 style: IconButton.styleFrom(
                   backgroundColor: scheme.errorContainer,
@@ -1020,7 +1037,7 @@ class ProductDetailsPane extends StatelessWidget {
                 key: const Key('product-edit'),
                 onPressed: onEdit,
                 icon: const Icon(Icons.edit_outlined),
-                label: const Text('编辑'),
+                label: Text(UiStrings.of(context)!.edit2),
               ),
             ],
           ),
@@ -1054,7 +1071,7 @@ class ProductDetailsPane extends StatelessWidget {
                         ),
                         const SizedBox(width: 16),
                         Text(
-                          '¥${value.priceAsDecimal}',
+                          formatCatalogPrice(value.price),
                           style: Theme.of(context).textTheme.headlineSmall
                               ?.copyWith(
                                 color: scheme.primary,
@@ -1070,7 +1087,9 @@ class ProductDetailsPane extends StatelessWidget {
                       children: [
                         _MetadataChip(
                           icon: materialIconForCategory(category?.categoryIcon),
-                          label: category?.categoryName ?? '未分类',
+                          label:
+                              category?.categoryName ??
+                              UiStrings.of(context)!.uncategorized,
                           color: materialColorForCategory(
                             category?.categoryColor,
                             scheme,
@@ -1081,8 +1100,10 @@ class ProductDetailsPane extends StatelessWidget {
                               ? Icons.store_rounded
                               : Icons.account_tree_rounded,
                           label: subShop == null
-                              ? '主店直营'
-                              : '主商户代管 · ${subShop.shopName}',
+                              ? UiStrings.of(context)!.directCatalog
+                              : UiStrings.of(context)!.managedByParent(
+                                  (subShop.shopName).toString(),
+                                ),
                           color: scheme.secondary,
                         ),
                       ],
@@ -1102,7 +1123,7 @@ class ProductDetailsPane extends StatelessWidget {
                                 ),
                                 const SizedBox(width: 10),
                                 Text(
-                                  '商品介绍',
+                                  UiStrings.of(context)!.description,
                                   style: Theme.of(context)
                                       .textTheme
                                       .titleMedium,
@@ -1113,7 +1134,7 @@ class ProductDetailsPane extends StatelessWidget {
                             Text(
                               value.productIntro?.trim().isNotEmpty == true
                                   ? value.productIntro!
-                                  : '暂无介绍',
+                                  : UiStrings.of(context)!.noDescription,
                               style: Theme.of(context).textTheme.bodyLarge
                                   ?.copyWith(
                                     height: 1.6,
@@ -1135,27 +1156,35 @@ class ProductDetailsPane extends StatelessWidget {
                         child: Column(
                           children: [
                             _DetailRow(
-                              label: '主商户',
-                              value: mainShop?.shopName ?? '未知',
+                              label: UiStrings.of(context)!.parentMerchant,
+                              value:
+                                  mainShop?.shopName ??
+                                  UiStrings.of(context)!.unknown,
                             ),
                             _DetailRow(
-                              label: '商品目录',
-                              value: subShop?.shopName ?? '主店直营目录',
+                              label: UiStrings.of(context)!.productCatalog,
+                              value:
+                                  subShop?.shopName ??
+                                  UiStrings.of(context)!.directCatalog2,
                             ),
                             _DetailRow(
-                              label: '管理关系',
-                              value: subShop == null ? '当前主账号直营' : '主商户向下代管',
+                              label: UiStrings.of(context)!.management,
+                              value: subShop == null
+                                  ? UiStrings.of(context)!
+                                        .managedDirectlyByThisAccount
+                                  : UiStrings.of(context)!
+                                        .managedOnBehalfOfTheBranch,
                             ),
                             _DetailRow(
-                              label: '商品 ID',
+                              label: UiStrings.of(context)!.productId,
                               value: value.productId.toString(),
                             ),
                             _DetailRow(
-                              label: '创建时间',
+                              label: UiStrings.of(context)!.created,
                               value: dateFormat.format(value.createdAt),
                             ),
                             _DetailRow(
-                              label: '更新时间',
+                              label: UiStrings.of(context)!.updated,
                               value: dateFormat.format(value.updatedAt),
                               last: true,
                             ),
@@ -1256,13 +1285,13 @@ class _NoSelection extends StatelessWidget {
             ),
             const SizedBox(height: 18),
             Text(
-              '选择一件商品查看详情',
+              UiStrings.of(context)!.selectAProductToSeeIts,
               style: Theme.of(context).textTheme.titleMedium
                   ?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 8),
             Text(
-              '也可以直接建立第一件本地演示商品。',
+              UiStrings.of(context)!.youCanAlsoCreateYourFirst,
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -1272,7 +1301,7 @@ class _NoSelection extends StatelessWidget {
             FilledButton.icon(
               onPressed: onCreate,
               icon: const Icon(Icons.add_rounded),
-              label: const Text('新增商品'),
+              label: Text(UiStrings.of(context)!.newProduct),
             ),
           ],
         ),
@@ -1302,7 +1331,9 @@ class _EmptyProducts extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              filtered ? '没有匹配的商品' : '还没有商品',
+              filtered
+                  ? UiStrings.of(context)!.noMatchingProducts
+                  : UiStrings.of(context)!.noProductsYet,
               style: Theme.of(context).textTheme.titleMedium
                   ?.copyWith(fontWeight: FontWeight.w700),
             ),
@@ -1310,7 +1341,7 @@ class _EmptyProducts extends StatelessWidget {
               const SizedBox(height: 12),
               OutlinedButton(
                 onPressed: onClearFilters,
-                child: const Text('清除搜索和筛选'),
+                child: Text(UiStrings.of(context)!.clearSearchAndFilters),
               ),
             ],
           ],
@@ -1336,7 +1367,10 @@ class _NotFound extends StatelessWidget {
           const SizedBox(height: 16),
           Text(message),
           const SizedBox(height: 16),
-          FilledButton(onPressed: onBack, child: const Text('返回商品列表')),
+          FilledButton(
+            onPressed: onBack,
+            child: Text(UiStrings.of(context)!.backToProducts),
+          ),
         ],
       ),
     );
@@ -1347,12 +1381,15 @@ Future<bool> _confirmDelete(BuildContext context, Product product) async {
   return await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('删除商品？'),
-          content: Text('「${product.productName}」将从本地演示目录中删除。'),
+          title: Text(UiStrings.of(context)!.deleteProduct2),
+          content: Text(
+            UiStrings.of(context)!
+                .willBeDeletedFromTheLocal((product.productName).toString()),
+          ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('取消'),
+              child: Text(UiStrings.of(context)!.cancel),
             ),
             FilledButton(
               style: FilledButton.styleFrom(
@@ -1360,7 +1397,7 @@ Future<bool> _confirmDelete(BuildContext context, Product product) async {
                 foregroundColor: Theme.of(context).colorScheme.onError,
               ),
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('删除'),
+              child: Text(UiStrings.of(context)!.delete),
             ),
           ],
         ),

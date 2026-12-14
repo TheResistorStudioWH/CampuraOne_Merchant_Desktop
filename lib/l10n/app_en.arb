@@ -1,0 +1,598 @@
+{
+  "@@locale": "en",
+  "invalidProductId": "Invalid product ID",
+  "couldNotOpenThisPage": "Could not open this page: {value1}",
+  "@couldNotOpenThisPage": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "unknownError": "Unknown error",
+  "campuraOneMerchant": "Campura One Merchant",
+  "preparingDemoData": "Preparing demo data…",
+  "tryAgain": "Try again",
+  "backToDashboard": "Back to dashboard",
+  "mustBeAJsonObject": "{value1} must be a JSON object",
+  "@mustBeAJsonObject": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "mustBeAJsonArray": "{value1} must be a JSON array",
+  "@mustBeAJsonArray": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "mustBeAnInteger": "{value1} must be an integer",
+  "@mustBeAnInteger": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "mustBeAString": "{value1} must be a string",
+  "@mustBeAString": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "mustBeAnArray": "{value1} must be an array",
+  "@mustBeAnArray": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "isNotAValidDateAnd": "{value1} is not a valid date and time",
+  "@isNotAValidDateAnd": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "priceIsOutsideTheAllowedRange": "Price is outside the allowed range",
+  "priceMustConformToDecimal": "Price must conform to DECIMAL(10,2)",
+  "enterANameOfCharacters": "Enter a name of 1–100 characters",
+  "enterAPriceFromToWith": "Enter a price from 0 to 99999999.99 with up to two decimal places",
+  "theParentMerchantDoesNotExist": "The parent merchant does not exist",
+  "theSelectedCategoryDoesNotExist": "The selected category does not exist",
+  "theBranchStoreMustBelongTo": "The branch store must belong to the current merchant",
+  "invalidProductPrice": "Invalid product price",
+  "productCatalog": "Product catalog",
+  "mustBeAPositiveInteger": "{value1} must be a positive integer",
+  "@mustBeAPositiveInteger": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "mustContainObjects": "{value1} must contain objects",
+  "@mustContainObjects": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "promotion": "Promotion",
+  "upcoming": "Upcoming",
+  "ended": "Ended",
+  "active": "Active",
+  "enterThePromotionTerms": "Enter the promotion terms",
+  "theSelectedProductDoesNotExist": "The selected product does not exist",
+  "endTimeMustBeAfterStart": "End time must be after start time",
+  "inPreviewPeriod": "In preview period",
+  "typeMustBeSOrL": "Type must be S or L",
+  "imageMustBeANonEmpty": "Image must be a non-empty string",
+  "theLinkedPromotionDoesNotExist": "The linked promotion does not exist",
+  "adSizeMustBeSOr": "Ad size must be S or L",
+  "chooseADemoImage": "Choose a demo image",
+  "theAdMustRunWithinThe": "The ad must run within the promotion dates",
+  "marketingDataMustBeAJson": "Marketing data must be a JSON object",
+  "thisAdReferencesAMissingPromotion": "This ad references a missing promotion",
+  "theSessionFileMustContainA": "The session file must contain a JSON object",
+  "aCopyOfTheDamagedSession": "A copy of the damaged session file was saved ({value1}). Sign in again.",
+  "@aCopyOfTheDamagedSession": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "incorrectUsernameOrPasswordYouCan": "Incorrect username or password. You can use the demo account on the sign-in page.",
+  "appearanceSettingsMustBeAJson": "Appearance settings must be a JSON object",
+  "appearanceDefaultsWereRestoredACopy": "Appearance defaults were restored. A copy was saved as {value1}.",
+  "@appearanceDefaultsWereRestoredACopy": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "theProductDataWasDamagedA": "The product data was damaged. A copy was saved ({value1}) and the original demo data was restored.",
+  "@theProductDataWasDamagedA": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "theProductYouAreEditingNo": "The product you are editing no longer exists",
+  "theProductYouAreDeletingNo": "The product you are deleting no longer exists",
+  "theMarketingDataWasDamagedA": "The marketing data was damaged. A copy was saved ({value1}) and an empty catalog was restored.",
+  "@theMarketingDataWasDamagedA": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "thePromotionDoesNotExist": "The promotion does not exist",
+  "adjustTheLinkedAdsSoThey": "Adjust the linked ads so they fit within the new promotion dates",
+  "deleteThePromotionSAdsFirst": "Delete the promotion’s ads first",
+  "theAdNoLongerExists": "The ad no longer exists",
+  "anAdStaysLinkedToIts": "An ad stays linked to its original promotion",
+  "couldNotLoadLocalData": "Could not load local data: {value1}",
+  "@couldNotLoadLocalData": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "added": "Added “{value1}”",
+  "@added": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "saved": "Saved “{value1}”",
+  "@saved": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "removeThisProductFromItsPromotions": "Remove this product from its promotions in Marketing before deleting it.",
+  "deleted": "Deleted “{value1}”",
+  "@deleted": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "originalDemoDataRestoredYouAre": "Original demo data restored. You are still signed in.",
+  "localPromotionCreated": "Local promotion created",
+  "localPromotionSaved": "Local promotion saved",
+  "localPromotionDeleted": "Local promotion deleted",
+  "localAdPreviewAdded": "Local ad preview added",
+  "localAdPreviewSaved": "Local ad preview saved",
+  "localAdPreviewDeleted": "Local ad preview deleted",
+  "couldNotSaveAppearanceSettings": "Could not save appearance settings: {value1}",
+  "@couldNotSaveAppearanceSettings": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "couldNotAccessTheLocalData": "Could not access the local data file",
+  "couldNotOpenTheSystemTray": "Could not open the system tray menu",
+  "campuraOneMerchantVision": "Campura One Merchant · Vision",
+  "openVision": "Open Vision",
+  "couldNotOpenVision": "Could not open Vision: {value1}",
+  "@couldNotOpenVision": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "peopleInStore": "People in store",
+  "onlineOrders": "Online orders",
+  "minutesPerOrder": "Minutes per order",
+  "edit": "Edit {value1}",
+  "@edit": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "minutesUpToTwoDecimalPlaces": "0.1–60 minutes, up to two decimal places",
+  "allowedRange": "Allowed range: 0–999",
+  "enterMinutesWithUpToTwo": "Enter 0.1–60 minutes with up to two decimal places",
+  "enterAWholeNumberFromTo": "Enter a whole number from 0 to 999",
+  "cancel": "Cancel",
+  "apply": "Apply",
+  "people": "people",
+  "orders": "orders",
+  "vision": "Vision",
+  "resetData": "Reset data",
+  "storeView": "Store view",
+  "demoImage": "Demo image",
+  "theImageAndNumbersAreFor": "The image and numbers are for demonstration. You can adjust the numbers manually.",
+  "timePerOrder": "Time per order",
+  "estimatedWait": "Estimated wait",
+  "aboutMin": "About {value1} min",
+  "@aboutMin": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "theDemoStartsWithAPreset": "The demo starts with a preset wait. Changing the order count or time per order updates the estimate.",
+  "basedOnPendingOnlineOrdersMin": "Based on {value1} pending online orders, {value2} min per order, one station, and one new order. The estimate counts online orders only.",
+  "@basedOnPendingOnlineOrdersMin": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      },
+      "value2": {
+        "type": "String"
+      }
+    }
+  },
+  "manuallyUpdatedAt": "Manually updated at {value1}",
+  "@manuallyUpdatedAt": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "demoStoreSceneWithThreeStudents": "Demo store scene with three students shopping",
+  "camDemoImage": "CAM 01 · Demo image",
+  "adjustManually": "Adjust",
+  "appearanceAndTheme": "Appearance and theme",
+  "chooseAColorThemeForYour": "Choose a color theme for your store.",
+  "close": "Close",
+  "displayMode": "Display mode",
+  "system": "System",
+  "light": "Light",
+  "dark": "Dark",
+  "themeColor": "Theme color",
+  "textContrastAdjustsToTheSelected": "Text contrast adjusts to the selected color theme.",
+  "done": "Done",
+  "productDataUnavailable": "Product data unavailable",
+  "dragToResizeTheProductList": "Drag to resize the product list. Double-click to reset.",
+  "thisProductNoLongerExists": "This product no longer exists",
+  "allCategories": "All categories",
+  "recentlyUpdated": "Recently updated",
+  "oldestUpdatesFirst": "Oldest updates first",
+  "nameAZ": "Name A–Z",
+  "priceLowToHigh": "Price low to high",
+  "priceHighToLow": "Price high to low",
+  "searchProductNamesOrDescriptions": "Search product names or descriptions",
+  "clearSearch": "Clear search",
+  "newProduct": "New product",
+  "filterByCategory": "Filter by category",
+  "changeSortOrder": "Change sort order",
+  "itemOtherItems": "{value1, plural, one{{value1} item} other{{value1} items}}",
+  "@itemOtherItems": {
+    "placeholders": {
+      "value1": {
+        "type": "int"
+      }
+    }
+  },
+  "allManagedProducts": "All managed products",
+  "direct": "{value1} · Direct",
+  "@direct": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "managed": "{value1} · Managed",
+  "@managed": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "allManagedProducts2": "All managed products",
+  "allProductsAccessibleToThisAccount": "All products accessible to this account",
+  "directCatalogParentAccount": "Direct catalog · Parent account",
+  "separateBranchAccountManagedByThe": "Separate branch account · Managed by the parent",
+  "filterByMerchantOwnership": "Filter by merchant ownership",
+  "uncategorized": "Uncategorized",
+  "directCatalog": "Direct catalog",
+  "managed2": "Managed · {value1}",
+  "@managed2": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "backToProductsEsc": "Back to products (Esc)",
+  "productDetails": "Product details",
+  "deleteProduct": "Delete product",
+  "edit2": "Edit",
+  "managedByParent": "Managed by parent · {value1}",
+  "@managedByParent": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "description": "Description",
+  "noDescription": "No description",
+  "parentMerchant": "Parent merchant",
+  "unknown": "Unknown",
+  "directCatalog2": "Direct catalog",
+  "management": "Management",
+  "managedDirectlyByThisAccount": "Managed directly by this account",
+  "managedOnBehalfOfTheBranch": "Managed on behalf of the branch",
+  "productId": "Product ID",
+  "created": "Created",
+  "updated": "Updated",
+  "selectAProductToSeeIts": "Select a product to see its details",
+  "youCanAlsoCreateYourFirst": "You can also create your first demo product.",
+  "noMatchingProducts": "No matching products",
+  "noProductsYet": "No products yet",
+  "clearSearchAndFilters": "Clear search and filters",
+  "backToProducts": "Back to products",
+  "deleteProduct2": "Delete product?",
+  "willBeDeletedFromTheLocal": "“{value1}” will be deleted from the local demo catalog.",
+  "@willBeDeletedFromTheLocal": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "delete": "Delete",
+  "discardChanges": "Discard changes?",
+  "continuingWillDiscardYourUnsavedChanges": "Continuing will discard your unsaved changes.",
+  "keepEditing": "Keep editing",
+  "discardChanges2": "Discard changes",
+  "welcomeBack": "Welcome back",
+  "signInWithYourApprovedMerchant": "Sign in with your approved merchant account to manage products.",
+  "merchantUsername": "Merchant username",
+  "enterYourMerchantUsername": "Enter your merchant username",
+  "password": "Password",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "enterYourPassword": "Enter your password",
+  "signingIn": "Signing in…",
+  "signIn": "Sign in",
+  "useDemoAccount": "Use demo account",
+  "thisPrototypeStoresTheSessionOn": "This prototype stores the session on this device. Your password is not stored.",
+  "manageYourCampusStoreFromOne": "Manage your campus store\nfrom one workspace.",
+  "reviewStoreActivityAndManageProducts": "Review store activity and manage products using local demo data.",
+  "dashboard": "Dashboard",
+  "productManagement": "Product management",
+  "availableOffline": "Available offline",
+  "warmOrange": "Warm orange",
+  "forFoodCoffeeAndCampusRetail": "For food, coffee, and campus retail",
+  "honeyGold": "Honey gold",
+  "aBrightWarmPalette": "A bright, warm palette",
+  "sunsetOrange": "Sunset orange",
+  "aVividOrangeAndYellowPalette": "A vivid orange and yellow palette",
+  "lakeTeal": "Lake teal",
+  "forDrinksEverydayGoodsAndSnacks": "For drinks, everyday goods, and snacks",
+  "leafGreen": "Leaf green",
+  "forGroceriesAndConvenienceStores": "For groceries and convenience stores",
+  "resizePanel": "Resize panel",
+  "icedAmericano": "Iced Americano",
+  "breakfastSandwich": "Breakfast sandwich",
+  "latte": "Latte",
+  "grilledSausage": "Grilled sausage",
+  "cancelEsc": "Cancel (Esc)",
+  "editProduct": "Edit product",
+  "unsaved": "Unsaved",
+  "save": "Save",
+  "basicInformation": "Basic information",
+  "aProductNameAndPriceAre": "A product name and price are required.",
+  "productName": "Product name *",
+  "eGIcedAmericano": "e.g. Iced Americano",
+  "enterCharacters": "Enter 1–100 characters",
+  "price": "Price *",
+  "upToTwoDecimalPlacesMaximum": "Up to two decimal places, maximum 99999999.99",
+  "priceMustConformToDecimal2": "Price must conform to DECIMAL(10,2)",
+  "productOwnership": "Product ownership",
+  "chooseTheCatalogForThisProduct": "Choose the catalog for this product. The parent merchant can manage its own catalog and those of its branches.",
+  "listIn": "List in *",
+  "branchesHaveSeparateAccountsThisParent": "Branches have separate accounts. This parent account can manage their products.",
+  "directCatalog3": "{value1} · Direct catalog",
+  "@directCatalog3": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "managedCatalog": "{value1} · Managed catalog",
+  "@managedCatalog": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "selectAProductCatalog": "Select a product catalog",
+  "productCategory": "Product category",
+  "imageAndDescription": "Image and description",
+  "chooseABuiltInDemoImage": "Choose a built-in demo image or leave it blank.",
+  "builtInDemoImage": "Built-in demo image",
+  "noImage": "No image",
+  "describeTheProductAndHowTo": "Describe the product and how to use it…",
+  "ctrlCmdSToSaveEsc": "Ctrl/Cmd+S to save · Esc to cancel",
+  "deleteTheLinkedAdsBeforeDeleting": "Delete the linked ads before deleting this promotion.",
+  "deletePromotion": "Delete promotion?",
+  "willBeDeletedFromTheLocal2": "“{value1}” will be deleted from the local demo data.",
+  "@willBeDeletedFromTheLocal2": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteAdPreview": "Delete ad preview?",
+  "thisDeletesTheDemoAdOn": "This deletes the demo ad on this device.",
+  "marketingDataUnavailable": "Marketing data unavailable",
+  "marketingWorkspace": "Marketing workspace",
+  "createAPromotionThenAddAds": "Create a promotion, then add ads to it. This workspace saves local previews.",
+  "dragToResizeThePromotionList": "Drag to resize the promotion list. Double-click to reset.",
+  "startWithAPromotion": "Start with a promotion",
+  "afterCreatingAPromotionYouCan": "After creating a promotion, you can add its ads here.",
+  "newPromotion": "New promotion",
+  "promotionDetails": "Promotion details",
+  "storewidePromotion": "Storewide promotion",
+  "theLinkedProductWasRemoved": "The linked product was removed",
+  "starts": "Starts: {value1}",
+  "@starts": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "ends": "Ends: {value1}",
+  "@ends": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "noEndDate": "No end date",
+  "editPromotion": "Edit promotion",
+  "deletePromotion2": "Delete promotion",
+  "linkedAds": "Linked ads",
+  "addAd": "Add ad",
+  "previewBuiltInAdCreativesFor": "Preview built-in ad creatives for this promotion.",
+  "noLinkedAdsYetAddA": "No linked ads yet. Add a square ad or banner.",
+  "createPromotion": "Create promotion",
+  "manageAdsForThisPromotion": "Manage ads for this promotion",
+  "selectAPromotionToManageAds": "Select a promotion to manage ads",
+  "promotions": "Promotions",
+  "localPromotionOtherLocalPromotions": "{value1, plural, one{{value1} local promotion} other{{value1} local promotions}}",
+  "@localPromotionOtherLocalPromotions": {
+    "placeholders": {
+      "value1": {
+        "type": "int"
+      }
+    }
+  },
+  "noPromotionsYet": "No promotions yet",
+  "storewide": "Storewide",
+  "productRemoved": "Product removed",
+  "smallAd": "Small ad · 1:1",
+  "bannerAd": "Banner ad · 3:1",
+  "localPreview": "{value1} · Local preview",
+  "@localPreview": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "editAd": "Edit ad",
+  "deleteAd": "Delete ad",
+  "enterAValidDateAndTime": "Enter a valid date and time as YYYY-MM-DD HH:mm",
+  "newPromotion2": "New promotion",
+  "editPromotion2": "Edit promotion",
+  "saveThisPromotionToAddAds": "Save this promotion to add ads from its details page.",
+  "promotionTerms": "Promotion terms",
+  "eGSaveCnOnA": "e.g. Save CN¥3 on a breakfast combo",
+  "linkedProduct": "Linked product",
+  "startTime": "Start time",
+  "endTimeBlankForNoEnd": "End time (blank for no end date)",
+  "savePromotion": "Save promotion",
+  "addLinkedAd": "Add linked ad",
+  "editLinkedAd": "Edit linked ad",
+  "linkedPromotion": "Linked promotion: {value1}",
+  "@linkedPromotion": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "thisAdIsALocalPreview": "This ad is a local preview.",
+  "smallAd2": "Small ad 1:1",
+  "banner": "Banner 3:1",
+  "builtInDemoCreatives": "Built-in demo creatives",
+  "endTimeOptional": "End time (optional)",
+  "saveAdPreview": "Save ad preview",
+  "storeOverview": "Store overview",
+  "productsManagedBranchCatalogs": "Products managed: {value1} · Branch catalogs: {value2}",
+  "@productsManagedBranchCatalogs": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      },
+      "value2": {
+        "type": "String"
+      }
+    }
+  },
+  "totalProducts": "Total products",
+  "managedProducts": "Managed products",
+  "categoriesInUse": "Categories in use",
+  "productsByCategory": "Products by category",
+  "basedOnTheCurrentCatalog": "Based on the current catalog",
+  "noProductsToReport": "No products to report",
+  "viewAll": "View all",
+  "noProductUpdatesYet": "No product updates yet",
+  "couldNotOpenTheVisionWindow": "Could not open the Vision window: {value1}",
+  "@couldNotOpenTheVisionWindow": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "resetDemoData": "Reset demo data?",
+  "thisResetsLocalProductsPromotionsAnd": "This resets local products, promotions, and ad previews. You will stay signed in.",
+  "resetData2": "Reset data",
+  "noMerchantLinked": "No merchant linked",
+  "dragToResizeTheSidebarDouble": "Drag to resize the sidebar. Double-click to reset.",
+  "marketing": "Marketing",
+  "products": "Products",
+  "dashboard2": "Dashboard",
+  "workspace": "Workspace",
+  "plugins": "Plugins",
+  "accountMenu": "Account menu",
+  "signedInParentMerchant": "Signed in · Parent merchant",
+  "resetDemoData2": "Reset demo data",
+  "signOut": "Sign out",
+  "parentMerchantAdministrator": "Merchant admin",
+  "merchantAccount": "Merchant account",
+  "thisAccountHasNoLinkedParent": "This account has no linked parent merchant",
+  "parentMerchantCurrentAccount": "Parent merchant · Current account",
+  "separateAccountTheParentMerchantCan": "Separate account · The parent merchant can manage products",
+  "thisShowsWhatTheSignedIn": "This shows what the signed-in account can manage.",
+  "couldNotInitializeTheVisionTray": "Could not initialize the Vision tray icon: {value1}",
+  "@couldNotInitializeTheVisionTray": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  }
+}

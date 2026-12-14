@@ -1,3 +1,5 @@
+import '../../l10n/ui_strings.dart';
+
 import 'package:flutter/material.dart';
 
 class BrandMark extends StatelessWidget {
@@ -18,15 +20,18 @@ class BrandMark extends StatelessWidget {
       child: Icon(Icons.storefront_rounded, color: scheme.onPrimary),
     );
     if (compact) {
-      return Tooltip(message: '域校屿商家', child: mark);
+      return Tooltip(
+        message: UiStrings.of(context)!.campuraOneMerchant,
+        child: mark,
+      );
     }
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         mark,
         const SizedBox(width: 12),
-        const Text(
-          '域校屿商家',
+        Text(
+          UiStrings.of(context)!.campuraOneMerchant,
           style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
         ),
       ],
@@ -78,7 +83,7 @@ class StatusBanner extends StatelessWidget {
           if (onDismiss != null)
             IconButton(
               visualDensity: VisualDensity.compact,
-              tooltip: '关闭',
+              tooltip: UiStrings.of(context)!.close,
               onPressed: onDismiss,
               icon: Icon(Icons.close_rounded, color: foreground, size: 19),
             ),
@@ -131,16 +136,18 @@ Future<bool> confirmDiscardChanges(BuildContext context) async {
   return await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('放弃未保存的修改？'),
-          content: const Text('当前编辑内容尚未保存，继续后这些修改会丢失。'),
+          title: Text(UiStrings.of(context)!.discardChanges),
+          content: Text(
+            UiStrings.of(context)!.continuingWillDiscardYourUnsavedChanges,
+          ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('继续编辑'),
+              child: Text(UiStrings.of(context)!.keepEditing),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('放弃修改'),
+              child: Text(UiStrings.of(context)!.discardChanges2),
             ),
           ],
         ),

@@ -1,3 +1,5 @@
+import '../../l10n/ui_strings.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -41,11 +43,11 @@ class ProductEditorState extends ConsumerState<ProductEditor> {
   var _saving = false;
   var _dirty = false;
 
-  static const _imageChoices = <(String, String)>[
-    ('assets/demo/images/01-americano-S.png', '冰美式'),
-    ('assets/demo/images/02-breakfast-L.png', '早餐三明治'),
-    ('assets/demo/images/03-latte-L.png', '拿铁咖啡'),
-    ('assets/demo/images/04-sausage-S.png', '烤肠'),
+  static List<(String, String)> get _imageChoices => <(String, String)>[
+    ('assets/demo/images/01-americano-S.png', uiStrings.icedAmericano),
+    ('assets/demo/images/02-breakfast-L.png', uiStrings.breakfastSandwich),
+    ('assets/demo/images/03-latte-L.png', uiStrings.latte),
+    ('assets/demo/images/04-sausage-S.png', uiStrings.grilledSausage),
   ];
 
   @override
@@ -197,14 +199,16 @@ class ProductEditorState extends ConsumerState<ProductEditor> {
                 child: Row(
                   children: [
                     IconButton.filledTonal(
-                      tooltip: '取消 (Esc)',
+                      tooltip: UiStrings.of(context)!.cancelEsc,
                       onPressed: _saving ? null : cancel,
                       icon: const Icon(Icons.close_rounded),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        widget.product == null ? '新增商品' : '编辑商品',
+                        widget.product == null
+                            ? UiStrings.of(context)!.newProduct
+                            : UiStrings.of(context)!.editProduct,
                         style: Theme.of(context).textTheme.titleMedium
                             ?.copyWith(fontWeight: FontWeight.w700),
                       ),
@@ -212,7 +216,7 @@ class ProductEditorState extends ConsumerState<ProductEditor> {
                     if (_dirty) ...[
                       Chip(
                         avatar: const Icon(Icons.edit_note_rounded, size: 18),
-                        label: const Text('未保存'),
+                        label: Text(UiStrings.of(context)!.unsaved),
                         backgroundColor: scheme.tertiaryContainer,
                         side: BorderSide.none,
                       ),
@@ -227,7 +231,7 @@ class ProductEditorState extends ConsumerState<ProductEditor> {
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
                           : const Icon(Icons.save_outlined),
-                      label: const Text('保存'),
+                      label: Text(UiStrings.of(context)!.save),
                     ),
                   ],
                 ),
@@ -241,10 +245,11 @@ class ProductEditorState extends ConsumerState<ProductEditor> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          const _SectionHeading(
+                          _SectionHeading(
                             icon: Icons.edit_note_rounded,
-                            title: '基本信息',
-                            subtitle: '商品名称和价格是必填项。',
+                            title: UiStrings.of(context)!.basicInformation,
+                            subtitle: UiStrings.of(context)!
+                                .aProductNameAndPriceAre,
                           ),
                           const SizedBox(height: 16),
                           TextFormField(
@@ -252,14 +257,14 @@ class ProductEditorState extends ConsumerState<ProductEditor> {
                             controller: _nameController,
                             focusNode: _nameFocus,
                             maxLength: 100,
-                            decoration: const InputDecoration(
-                              labelText: '商品名称 *',
-                              hintText: '例如：冰美式',
+                            decoration: InputDecoration(
+                              labelText: UiStrings.of(context)!.productName,
+                              hintText: UiStrings.of(context)!.eGIcedAmericano,
                             ),
                             validator: (value) {
                               final name = value?.trim() ?? '';
                               if (name.isEmpty || name.length > 100) {
-                                return '请输入 1–100 个字符';
+                                return UiStrings.of(context)!.enterCharacters;
                               }
                               return null;
                             },
@@ -271,22 +276,25 @@ class ProductEditorState extends ConsumerState<ProductEditor> {
                             keyboardType: const TextInputType.numberWithOptions(
                               decimal: true,
                             ),
-                            decoration: const InputDecoration(
-                              labelText: '价格 *',
-                              prefixText: '¥ ',
+                            decoration: InputDecoration(
+                              labelText: UiStrings.of(context)!.price,
+                              prefixText: '$catalogCurrencySymbol ',
                               hintText: '0.00',
-                              helperText: '最多两位小数，上限 99999999.99',
+                              helperText: UiStrings.of(context)!
+                                  .upToTwoDecimalPlacesMaximum,
                             ),
                             validator: (value) =>
                                 parsePriceInCents(value ?? '') == null
-                                ? '价格不符合 DECIMAL(10,2)'
+                                ? UiStrings.of(context)!
+                                      .priceMustConformToDecimal2
                                 : null,
                           ),
                           const SizedBox(height: 28),
-                          const _SectionHeading(
+                          _SectionHeading(
                             icon: Icons.account_tree_rounded,
-                            title: '商品归属',
-                            subtitle: '选择商品上架目录。主商户可维护直营目录，也可代管名下子商户。',
+                            title: UiStrings.of(context)!.productOwnership,
+                            subtitle: UiStrings.of(context)!
+                                .chooseTheCatalogForThisProduct,
                           ),
                           const SizedBox(height: 16),
                           DropdownButtonFormField<String>(
@@ -294,9 +302,10 @@ class ProductEditorState extends ConsumerState<ProductEditor> {
                             initialValue: destinationValue,
                             isExpanded: true,
                             itemHeight: 64,
-                            decoration: const InputDecoration(
-                              labelText: '上架到 *',
-                              helperText: '子商户拥有独立账号；当前主账号具有向下代管权限。',
+                            decoration: InputDecoration(
+                              labelText: UiStrings.of(context)!.listIn,
+                              helperText: UiStrings.of(context)!
+                                  .branchesHaveSeparateAccountsThisParent,
                             ),
                             items: [
                               for (final mainShop in availableMainShops) ...[
@@ -305,7 +314,8 @@ class ProductEditorState extends ConsumerState<ProductEditor> {
                                   child: _DestinationOption(
                                     icon: Icons.storefront_rounded,
                                     title: mainShop.shopName,
-                                    subtitle: '主商户直营 · 当前主账号',
+                                    subtitle: UiStrings.of(context)!
+                                        .directCatalogParentAccount,
                                   ),
                                 ),
                                 for (final subShop
@@ -319,7 +329,8 @@ class ProductEditorState extends ConsumerState<ProductEditor> {
                                       icon: Icons
                                           .subdirectory_arrow_right_rounded,
                                       title: subShop.shopName,
-                                      subtitle: '子商户独立账号 · 主商户可代管',
+                                      subtitle: UiStrings.of(context)!
+                                          .separateBranchAccountManagedByThe,
                                       indented: true,
                                     ),
                                   ),
@@ -330,7 +341,9 @@ class ProductEditorState extends ConsumerState<ProductEditor> {
                                 Align(
                                   alignment: Alignment.centerLeft,
                                   child: Text(
-                                    '${mainShop.shopName} · 主店直营',
+                                    UiStrings.of(context)!.directCatalog3(
+                                      (mainShop.shopName).toString(),
+                                    ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
@@ -343,7 +356,9 @@ class ProductEditorState extends ConsumerState<ProductEditor> {
                                   Align(
                                     alignment: Alignment.centerLeft,
                                     child: Text(
-                                      '${subShop.shopName} · 主商户代管',
+                                      UiStrings.of(context)!.managedCatalog(
+                                        (subShop.shopName).toString(),
+                                      ),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                     ),
@@ -373,20 +388,23 @@ class ProductEditorState extends ConsumerState<ProductEditor> {
                               });
                               _markDirty();
                             },
-                            validator: (value) =>
-                                value == null ? '请选择商品所属目录' : null,
+                            validator: (value) => value == null
+                                ? UiStrings.of(context)!.selectAProductCatalog
+                                : null,
                           ),
                           const SizedBox(height: 16),
                           DropdownButtonFormField<int?>(
                             key: const Key('product-category'),
                             initialValue: _categoryId,
-                            decoration: const InputDecoration(
-                              labelText: '商品分类',
+                            decoration: InputDecoration(
+                              labelText: UiStrings.of(context)!.productCategory,
                             ),
                             items: [
-                              const DropdownMenuItem<int?>(
+                              DropdownMenuItem<int?>(
                                 value: null,
-                                child: Text('未分类'),
+                                child: Text(
+                                  UiStrings.of(context)!.uncategorized,
+                                ),
                               ),
                               for (final category in widget.catalog.categories)
                                 DropdownMenuItem<int?>(
@@ -400,10 +418,11 @@ class ProductEditorState extends ConsumerState<ProductEditor> {
                             },
                           ),
                           const SizedBox(height: 28),
-                          const _SectionHeading(
+                          _SectionHeading(
                             icon: Icons.image_outlined,
-                            title: '图片与介绍',
-                            subtitle: '首版可选用内置演示素材，也可留空。',
+                            title: UiStrings.of(context)!.imageAndDescription,
+                            subtitle: UiStrings.of(context)!
+                                .chooseABuiltInDemoImage,
                           ),
                           const SizedBox(height: 16),
                           Row(
@@ -420,13 +439,16 @@ class ProductEditorState extends ConsumerState<ProductEditor> {
                                   key: const Key('product-image'),
                                   initialValue: _imagePath,
                                   isExpanded: true,
-                                  decoration: const InputDecoration(
-                                    labelText: '内置示例图',
+                                  decoration: InputDecoration(
+                                    labelText: UiStrings.of(context)!
+                                        .builtInDemoImage,
                                   ),
                                   items: [
-                                    const DropdownMenuItem<String?>(
+                                    DropdownMenuItem<String?>(
                                       value: null,
-                                      child: Text('无图占位'),
+                                      child: Text(
+                                        UiStrings.of(context)!.noImage,
+                                      ),
                                     ),
                                     for (final choice in _imageChoices)
                                       DropdownMenuItem<String?>(
@@ -448,15 +470,16 @@ class ProductEditorState extends ConsumerState<ProductEditor> {
                             controller: _introController,
                             minLines: 4,
                             maxLines: 7,
-                            decoration: const InputDecoration(
-                              labelText: '商品介绍',
+                            decoration: InputDecoration(
+                              labelText: UiStrings.of(context)!.description,
                               alignLabelWithHint: true,
-                              hintText: '输入口味、搭配或适用场景…',
+                              hintText: UiStrings.of(context)!
+                                  .describeTheProductAndHowTo,
                             ),
                           ),
                           const SizedBox(height: 18),
                           Text(
-                            '快捷键：Ctrl/Cmd+S 保存 · Esc 取消',
+                            UiStrings.of(context)!.ctrlCmdSToSaveEsc,
                             textAlign: TextAlign.center,
                             style: Theme.of(context).textTheme.bodySmall
                                 ?.copyWith(color: scheme.onSurfaceVariant),

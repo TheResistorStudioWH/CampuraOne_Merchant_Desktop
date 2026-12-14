@@ -31,7 +31,10 @@ void main() {
     WidgetTester tester, {
     Size size = const Size(1280, 800),
     _MemoryAppearanceRepository? appearance,
+    Locale locale = const Locale("zh", "CN"),
   }) async {
+    tester.platformDispatcher.localesTestValue = [locale];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = size;
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -55,7 +58,10 @@ void main() {
         child: const MerchantApp(),
       ),
     );
-    await pumpUntilFound(tester, find.text('欢迎回来'));
+    await pumpUntilFound(
+      tester,
+      find.text(locale.languageCode == 'en' ? 'Welcome back' : '欢迎回来'),
+    );
     addTearDown(() => tester.pumpWidget(const SizedBox.shrink()));
   }
 
@@ -64,6 +70,17 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     await pumpUntilFound(tester, find.text('经营概览'));
   }
+
+  testWidgets('English login and dashboard fit the desktop workspace', (
+    tester,
+  ) async {
+    await pumpMerchantApp(tester, locale: const Locale('en', 'PH'));
+    await tester.tap(find.byKey(const Key('fill-demo-account')));
+    await tester.pump(const Duration(milliseconds: 300));
+    await pumpUntilFound(tester, find.text('Store overview'));
+    expect(find.text('Total products'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('新安装显示登录，校验后可用演示账号进入总览', (tester) async {
     await pumpMerchantApp(tester);

@@ -1,6 +1,7 @@
+import '../../l10n/ui_strings.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'vision_demo_model.dart';
 
@@ -19,18 +20,15 @@ class VisionDemoApp extends StatelessWidget {
     );
 
     return MaterialApp(
-      title: '域校屿商家 · 视觉分析',
+      onGenerateTitle: (context) =>
+          UiStrings.of(context)!.campuraOneMerchantVision,
       debugShowCheckedModeBanner: false,
       theme: theme(Brightness.light),
       darkTheme: theme(Brightness.dark),
       themeMode: ThemeMode.system,
-      locale: const Locale('zh', 'CN'),
-      supportedLocales: const [Locale('zh', 'CN')],
-      localizationsDelegates: const [
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
+      supportedLocales: UiStrings.supportedLocales,
+      localizationsDelegates: UiStrings.localizationsDelegates,
+      localeListResolutionCallback: resolveUiLocale,
       home: const VisionDemoWindow(),
     );
   }
@@ -48,9 +46,13 @@ class _VisionDemoWindowState extends State<VisionDemoWindow> {
   DateTime? _lastAdjusted;
 
   Future<void> _editCount({required bool people}) async {
-    final label = people ? '店内人数' : '线上单数';
+    final label = people ? uiStrings.peopleInStore : uiStrings.onlineOrders;
     final initial = people ? _model.peopleInStore : _model.onlineOrders;
-    final value = await _showNumberDialog(label, initial.toString());
+    final value = await _showNumberDialog(
+      label,
+      initial.toString(),
+      unit: people ? uiStrings.people : uiStrings.orders,
+    );
     if (!mounted || value == null) return;
     final parsed = int.tryParse(value);
     if (parsed == null) return;
@@ -64,8 +66,9 @@ class _VisionDemoWindowState extends State<VisionDemoWindow> {
 
   Future<void> _editMinutes() async {
     final value = await _showNumberDialog(
-      '每单时间（分钟）',
+      uiStrings.minutesPerOrder,
       _model.minutesPerOrder.toString(),
+      unit: 'min',
       decimal: true,
     );
     if (!mounted || value == null) return;
@@ -80,6 +83,7 @@ class _VisionDemoWindowState extends State<VisionDemoWindow> {
   Future<String?> _showNumberDialog(
     String label,
     String initial, {
+    required String unit,
     bool decimal = false,
   }) async {
     final formKey = GlobalKey<FormState>();
@@ -95,7 +99,7 @@ class _VisionDemoWindowState extends State<VisionDemoWindow> {
         }
 
         return AlertDialog(
-          title: Text('手动调整$label'),
+          title: Text(uiStrings.edit((label).toString())),
           content: SizedBox(
             width: 320,
             child: Form(
@@ -112,8 +116,10 @@ class _VisionDemoWindowState extends State<VisionDemoWindow> {
                 ],
                 decoration: InputDecoration(
                   labelText: label,
-                  suffixText: decimal ? 'min' : peopleSuffix(label),
-                  helperText: decimal ? '允许 0.1–60 分钟，最多两位小数' : '允许 0–999',
+                  suffixText: unit,
+                  helperText: decimal
+                      ? uiStrings.minutesUpToTwoDecimalPlaces
+                      : uiStrings.allowedRange,
                 ),
                 validator: (raw) {
                   final value = raw?.trim() ?? '';
@@ -124,12 +130,12 @@ class _VisionDemoWindowState extends State<VisionDemoWindow> {
                         parsed < 0.1 ||
                         parsed > 60 ||
                         !RegExp(r'^\d+(\.\d{1,2})?$').hasMatch(value)) {
-                      return '请输入 0.1–60 的分钟数，最多两位小数';
+                      return uiStrings.enterMinutesWithUpToTwo;
                     }
                   } else {
                     final parsed = int.tryParse(value);
                     if (parsed == null || parsed < 0 || parsed > 999) {
-                      return '请输入 0–999 的整数';
+                      return uiStrings.enterAWholeNumberFromTo;
                     }
                   }
                   return null;
@@ -142,16 +148,14 @@ class _VisionDemoWindowState extends State<VisionDemoWindow> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('取消'),
+              child: Text(uiStrings.cancel),
             ),
-            FilledButton(onPressed: save, child: const Text('应用')),
+            FilledButton(onPressed: save, child: Text(uiStrings.apply)),
           ],
         );
       },
     );
   }
-
-  String peopleSuffix(String label) => label == '店内人数' ? '人' : '单';
 
   @override
   Widget build(BuildContext context) {
@@ -159,7 +163,7 @@ class _VisionDemoWindowState extends State<VisionDemoWindow> {
     final textTheme = Theme.of(context).textTheme;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('视觉分析'),
+        title: Text(UiStrings.of(context)!.vision),
         actions: [
           TextButton.icon(
             onPressed: () => setState(() {
@@ -167,7 +171,7 @@ class _VisionDemoWindowState extends State<VisionDemoWindow> {
               _lastAdjusted = null;
             }),
             icon: const Icon(Icons.restart_alt_rounded),
-            label: const Text('重置数据'),
+            label: Text(UiStrings.of(context)!.resetData),
           ),
           const SizedBox(width: 12),
         ],
@@ -193,14 +197,14 @@ class _VisionDemoWindowState extends State<VisionDemoWindow> {
                       runSpacing: 8,
                       children: [
                         Text(
-                          '店内画面',
+                          UiStrings.of(context)!.storeView,
                           style: textTheme.headlineSmall?.copyWith(
                             fontWeight: FontWeight.w700,
                           ),
                         ),
                         Chip(
                           avatar: const Icon(Icons.science_outlined, size: 18),
-                          label: const Text('演示画面'),
+                          label: Text(UiStrings.of(context)!.demoImage),
                           backgroundColor: scheme.tertiaryContainer,
                           side: BorderSide.none,
                         ),
@@ -208,7 +212,7 @@ class _VisionDemoWindowState extends State<VisionDemoWindow> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '当前展示店内场景示意图与演示数值，可由商家手动调整。',
+                      UiStrings.of(context)!.theImageAndNumbersAreFor,
                       style: textTheme.bodyMedium?.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),
@@ -222,23 +226,26 @@ class _VisionDemoWindowState extends State<VisionDemoWindow> {
                       children: [
                         _MetricCard(
                           width: cardWidth,
-                          label: '店内人数',
+                          label: UiStrings.of(context)!.peopleInStore,
+                          editID: 'people',
                           value: '${_model.peopleInStore}',
-                          unit: '人',
+                          unit: UiStrings.of(context)!.people,
                           icon: Icons.groups_2_outlined,
                           onEdit: () => _editCount(people: true),
                         ),
                         _MetricCard(
                           width: cardWidth,
-                          label: '线上单数',
+                          label: UiStrings.of(context)!.onlineOrders,
+                          editID: 'orders',
                           value: '${_model.onlineOrders}',
-                          unit: '单',
+                          unit: UiStrings.of(context)!.orders,
                           icon: Icons.receipt_long_outlined,
                           onEdit: () => _editCount(people: false),
                         ),
                         _MetricCard(
                           width: cardWidth,
-                          label: '每单时间',
+                          label: UiStrings.of(context)!.timePerOrder,
+                          editID: 'minutes',
                           value: '${_model.minutesPerOrder}',
                           unit: 'min',
                           icon: Icons.timer_outlined,
@@ -253,10 +260,15 @@ class _VisionDemoWindowState extends State<VisionDemoWindow> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('预计等待', style: textTheme.titleMedium),
+                            Text(
+                              UiStrings.of(context)!.estimatedWait,
+                              style: textTheme.titleMedium,
+                            ),
                             const SizedBox(height: 8),
                             Text(
-                              '约 ${_model.displayedWaitMinutes} 分钟',
+                              UiStrings.of(context)!.aboutMin(
+                                (_model.displayedWaitMinutes).toString(),
+                              ),
                               key: const Key('vision-wait-estimate'),
                               style: textTheme.headlineMedium?.copyWith(
                                 color: scheme.primary,
@@ -266,9 +278,13 @@ class _VisionDemoWindowState extends State<VisionDemoWindow> {
                             const SizedBox(height: 8),
                             Text(
                               _model.demoWaitMinutes != null
-                                  ? '演示预设等待时间；调整线上单数或每单时间后，将按当前输入重新试算。'
-                                  : '按 ${_model.onlineOrders} 笔线上待处理单、每单 ${_model.minutesPerOrder} 分钟、单工位且新增 1 单估算。'
-                                        '店内人数不计为订单；线下订单和在制状态尚未接入，结果仅基于当前输入。',
+                                  ? UiStrings.of(context)!
+                                        .theDemoStartsWithAPreset
+                                  : UiStrings.of(context)!
+                                        .basedOnPendingOnlineOrdersMin(
+                                          (_model.onlineOrders).toString(),
+                                          (_model.minutesPerOrder).toString(),
+                                        ),
                               style: textTheme.bodySmall?.copyWith(
                                 color: scheme.onSurfaceVariant,
                               ),
@@ -276,7 +292,11 @@ class _VisionDemoWindowState extends State<VisionDemoWindow> {
                             if (_lastAdjusted != null) ...[
                               const SizedBox(height: 8),
                               Text(
-                                '数据更新时间：${TimeOfDay.fromDateTime(_lastAdjusted!).format(context)}（手动）',
+                                UiStrings.of(context)!.manuallyUpdatedAt(
+                                  (TimeOfDay.fromDateTime(_lastAdjusted!)
+                                          .format(context))
+                                      .toString(),
+                                ),
                                 style: textTheme.labelSmall?.copyWith(
                                   color: scheme.onSurfaceVariant,
                                 ),
@@ -320,7 +340,8 @@ class _CameraPreview extends StatelessWidget {
             child: Image.asset(
               'assets/demo/images/merchant-camera-students-v2.png',
               fit: BoxFit.contain,
-              semanticLabel: '店内场景演示图，三位学生正在选购商品',
+              semanticLabel: UiStrings.of(context)!
+                  .demoStoreSceneWithThreeStudents,
             ),
           ),
           Positioned(
@@ -328,7 +349,7 @@ class _CameraPreview extends StatelessWidget {
             left: 16,
             child: Chip(
               avatar: const Icon(Icons.image_outlined, size: 18),
-              label: const Text('CAM 01 · 演示画面'),
+              label: Text(UiStrings.of(context)!.camDemoImage),
             ),
           ),
         ],
@@ -341,6 +362,7 @@ class _MetricCard extends StatelessWidget {
   const _MetricCard({
     required this.width,
     required this.label,
+    required this.editID,
     required this.value,
     required this.unit,
     required this.icon,
@@ -349,6 +371,7 @@ class _MetricCard extends StatelessWidget {
 
   final double width;
   final String label;
+  final String editID;
   final String value;
   final String unit;
   final IconData icon;
@@ -359,7 +382,7 @@ class _MetricCard extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final compact = width < 220;
     final adjustButton = TextButton(
-      key: Key('vision-edit-$label'),
+      key: Key('vision-edit-$editID'),
       onPressed: onEdit,
       style: compact
           ? TextButton.styleFrom(
@@ -367,7 +390,7 @@ class _MetricCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 4),
             )
           : null,
-      child: const Text('手动调整'),
+      child: Text(UiStrings.of(context)!.adjustManually),
     );
     return SizedBox(
       width: width,
@@ -382,7 +405,12 @@ class _MetricCard extends StatelessWidget {
                 children: [
                   Icon(icon, size: 20, color: scheme.primary),
                   const SizedBox(width: 8),
-                  Text(label, style: Theme.of(context).textTheme.titleSmall),
+                  Expanded(
+                    child: Text(
+                      label,
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 10),
@@ -395,11 +423,16 @@ class _MetricCard extends StatelessWidget {
                         ?.copyWith(fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(width: 5),
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 3),
-                    child: Text(unit),
+                  Flexible(
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 3),
+                      child: Text(unit),
+                    ),
                   ),
-                  if (!compact) ...[const Spacer(), adjustButton],
+                  if (!compact) ...[
+                    const Spacer(),
+                    Flexible(flex: 2, child: adjustButton),
+                  ],
                 ],
               ),
               if (compact)

@@ -1,3 +1,5 @@
+import '../../l10n/ui_strings.dart';
+
 import 'package:flutter/material.dart';
 
 /// A desktop split-pane handle with a generous hit target and hover feedback.
@@ -51,7 +53,7 @@ class _WorkspaceResizeHandleState extends State<WorkspaceResizeHandle> {
           },
           onDoubleTap: widget.onDoubleTap,
           child: Semantics(
-            label: '调整栏宽',
+            label: UiStrings.of(context)!.resizePanel,
             hint: widget.tooltip,
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 120),

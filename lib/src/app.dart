@@ -1,5 +1,6 @@
+import '../l10n/ui_strings.dart';
+
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -63,7 +64,9 @@ final routerProvider = Provider<GoRouter>((ref) {
                     state.pathParameters['productId'] ?? '',
                   );
                   return id == null
-                      ? const _RouteErrorScreen(message: '商品 ID 无效')
+                      ? _RouteErrorScreen(
+                          message: UiStrings.of(context)!.invalidProductId,
+                        )
                       : ProductRoutePage(productId: id);
                 },
               ),
@@ -76,8 +79,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
     ],
-    errorBuilder: (context, state) =>
-        _RouteErrorScreen(message: '无法打开该页面：${state.error ?? '未知错误'}'),
+    errorBuilder: (context, state) => _RouteErrorScreen(
+      message: UiStrings.of(context)!.couldNotOpenThisPage(
+        (state.error ?? UiStrings.of(context)!.unknownError).toString(),
+      ),
+    ),
   );
 });
 
@@ -91,18 +97,14 @@ class MerchantApp extends ConsumerWidget {
       appControllerProvider.select((state) => state.appearance),
     );
     return MaterialApp.router(
-      title: '域校屿商家',
+      onGenerateTitle: (context) => UiStrings.of(context)!.campuraOneMerchant,
       debugShowCheckedModeBanner: false,
       themeMode: materialThemeMode(appearance.brightness),
       theme: buildMerchantTheme(Brightness.light, appearance.preset),
       darkTheme: buildMerchantTheme(Brightness.dark, appearance.preset),
-      locale: const Locale('zh', 'CN'),
-      supportedLocales: const [Locale('zh', 'CN')],
-      localizationsDelegates: const [
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
+      supportedLocales: UiStrings.supportedLocales,
+      localizationsDelegates: UiStrings.localizationsDelegates,
+      localeListResolutionCallback: resolveUiLocale,
       routerConfig: router,
     );
   }
@@ -138,7 +140,7 @@ class _LoadingScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 24),
                 Text(
-                  '域校屿商家',
+                  UiStrings.of(context)!.campuraOneMerchant,
                   style: Theme.of(context).textTheme.titleLarge
                       ?.copyWith(fontWeight: FontWeight.w700),
                 ),
@@ -147,7 +149,7 @@ class _LoadingScreen extends ConsumerWidget {
                   const LinearProgressIndicator(),
                   const SizedBox(height: 12),
                   Text(
-                    '正在准备本地演示数据…',
+                    UiStrings.of(context)!.preparingDemoData,
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
@@ -166,7 +168,7 @@ class _LoadingScreen extends ConsumerWidget {
                         .read(appControllerProvider.notifier)
                         .initialize,
                     icon: const Icon(Icons.refresh_rounded),
-                    label: const Text('重试'),
+                    label: Text(UiStrings.of(context)!.tryAgain),
                   ),
                 ],
               ],
@@ -196,7 +198,7 @@ class _RouteErrorScreen extends StatelessWidget {
             const SizedBox(height: 16),
             FilledButton(
               onPressed: () => context.go('/dashboard'),
-              child: const Text('返回总览'),
+              child: Text(UiStrings.of(context)!.backToDashboard),
             ),
           ],
         ),

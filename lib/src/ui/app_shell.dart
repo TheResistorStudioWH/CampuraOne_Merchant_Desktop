@@ -1,3 +1,5 @@
+import '../../l10n/ui_strings.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -92,8 +94,14 @@ class _MerchantAppShellState extends ConsumerState<MerchantAppShell> {
       await VisionWindowService.instance.open();
     } catch (error) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('无法打开视觉分析窗口：$error')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              UiStrings.of(context)!
+                  .couldNotOpenTheVisionWindow((error).toString()),
+            ),
+          ),
+        );
       }
     }
   }
@@ -114,16 +122,18 @@ class _MerchantAppShellState extends ConsumerState<MerchantAppShell> {
         await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('恢复标准演示数据？'),
-            content: const Text('本地商品、促销和广告预览都会恢复到初始状态。当前登录状态不受影响。'),
+            title: Text(UiStrings.of(context)!.resetDemoData),
+            content: Text(
+              UiStrings.of(context)!.thisResetsLocalProductsPromotionsAnd,
+            ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
-                child: const Text('取消'),
+                child: Text(UiStrings.of(context)!.cancel),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(context, true),
-                child: const Text('恢复数据'),
+                child: Text(UiStrings.of(context)!.resetData2),
               ),
             ],
           ),
@@ -160,7 +170,7 @@ class _MerchantAppShellState extends ConsumerState<MerchantAppShell> {
             .toList(growable: false) ??
         <SubShop>[];
     final shopName = managedMainShops.isEmpty
-        ? '未关联商户'
+        ? UiStrings.of(context)!.noMerchantLinked
         : managedMainShops.first.shopName;
 
     return Scaffold(
@@ -189,7 +199,7 @@ class _MerchantAppShellState extends ConsumerState<MerchantAppShell> {
               ),
               WorkspaceResizeHandle(
                 key: const Key('sidebar-resize-handle'),
-                tooltip: '拖动调整侧栏宽度，双击恢复自动宽度',
+                tooltip: UiStrings.of(context)!.dragToResizeTheSidebarDouble,
                 onDrag: (delta) =>
                     _updateSidebarWidth(delta, constraints.maxWidth),
                 onDragEnd: () => _finishSidebarResize(constraints.maxWidth),
@@ -201,10 +211,10 @@ class _MerchantAppShellState extends ConsumerState<MerchantAppShell> {
                   children: [
                     _ContentHeader(
                       title: marketingSelected
-                          ? '营销'
+                          ? UiStrings.of(context)!.marketing
                           : productsSelected
-                          ? '商品'
-                          : '总览',
+                          ? UiStrings.of(context)!.products
+                          : UiStrings.of(context)!.dashboard2,
                     ),
                     if (appState.busy)
                       const LinearProgressIndicator(minHeight: 2),
@@ -296,7 +306,7 @@ class _WorkspaceSidebar extends ConsumerWidget {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      '域校屿商家',
+                                      UiStrings.of(context)!.campuraOneMerchant,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: Theme.of(context)
@@ -304,7 +314,7 @@ class _WorkspaceSidebar extends ConsumerWidget {
                                           .titleMedium,
                                     ),
                                     Text(
-                                      '工作区',
+                                      UiStrings.of(context)!.workspace,
                                       style: Theme.of(context)
                                           .textTheme
                                           .bodySmall
@@ -335,7 +345,7 @@ class _WorkspaceSidebar extends ConsumerWidget {
               //   const SizedBox(height: 12),
               _SidebarItem(
                 compact: compact,
-                label: '总览',
+                label: UiStrings.of(context)!.dashboard2,
                 icon: const Icon(Icons.space_dashboard_outlined),
                 selectedIcon: const Icon(Icons.space_dashboard_rounded),
                 selected: !productsSelected && !marketingSelected,
@@ -344,7 +354,7 @@ class _WorkspaceSidebar extends ConsumerWidget {
               const SizedBox(height: 4),
               _SidebarItem(
                 compact: compact,
-                label: '商品',
+                label: UiStrings.of(context)!.products,
                 icon: const Icon(Icons.inventory_2_outlined),
                 selectedIcon: const Icon(Icons.inventory_2_rounded),
                 selected: productsSelected,
@@ -353,7 +363,7 @@ class _WorkspaceSidebar extends ConsumerWidget {
               const SizedBox(height: 4),
               _SidebarItem(
                 compact: compact,
-                label: '营销',
+                label: UiStrings.of(context)!.marketing,
                 icon: const Icon(Icons.campaign_outlined),
                 selectedIcon: const Icon(Icons.campaign_rounded),
                 selected: marketingSelected,
@@ -364,7 +374,7 @@ class _WorkspaceSidebar extends ConsumerWidget {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(14, 0, 0, 8),
                   child: Text(
-                    '插件',
+                    UiStrings.of(context)!.plugins,
                     style: Theme.of(context).textTheme.labelSmall
                         ?.copyWith(color: scheme.onSurfaceVariant),
                   ),
@@ -372,7 +382,7 @@ class _WorkspaceSidebar extends ConsumerWidget {
               _SidebarItem(
                 key: const Key('sidebar-vision-demo'),
                 compact: compact,
-                label: '视觉分析',
+                label: UiStrings.of(context)!.vision,
                 icon: const Icon(Icons.visibility_outlined),
                 onTap: onOpenVision,
               ),
@@ -386,14 +396,14 @@ class _WorkspaceSidebar extends ConsumerWidget {
               _SidebarItem(
                 key: const Key('sidebar-appearance'),
                 compact: compact,
-                label: '外观与主题',
+                label: UiStrings.of(context)!.appearanceAndTheme,
                 icon: ThemePaletteIcon(preset: preset, compact: true),
                 onTap: () => showAppearanceDialog(context),
               ),
               const SizedBox(height: 8),
               PopupMenuButton<_AccountAction>(
                 key: const Key('sidebar-account'),
-                tooltip: '账户菜单',
+                tooltip: UiStrings.of(context)!.accountMenu,
                 onSelected: onAccountAction,
                 constraints: const BoxConstraints(minWidth: 300, maxWidth: 360),
                 itemBuilder: (context) => [
@@ -413,7 +423,7 @@ class _WorkspaceSidebar extends ConsumerWidget {
                           overflow: TextOverflow.ellipsis,
                         ),
                         Text(
-                          '当前登录 · 主商户账号',
+                          UiStrings.of(context)!.signedInParentMerchant,
                           style: Theme.of(context).textTheme.bodySmall
                               ?.copyWith(color: scheme.onSurfaceVariant),
                         ),
@@ -431,21 +441,21 @@ class _WorkspaceSidebar extends ConsumerWidget {
                     ),
                   ),
                   const PopupMenuDivider(),
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: _AccountAction.resetData,
                     child: ListTile(
                       contentPadding: EdgeInsets.zero,
                       leading: Icon(Icons.restart_alt_rounded),
-                      title: Text('恢复标准演示数据'),
+                      title: Text(UiStrings.of(context)!.resetDemoData2),
                     ),
                   ),
                   const PopupMenuDivider(),
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: _AccountAction.logout,
                     child: ListTile(
                       contentPadding: EdgeInsets.zero,
                       leading: Icon(Icons.logout_rounded),
-                      title: Text('退出登录'),
+                      title: Text(UiStrings.of(context)!.signOut),
                     ),
                   ),
                 ],
@@ -484,7 +494,10 @@ class _WorkspaceSidebar extends ConsumerWidget {
                                 style: Theme.of(context).textTheme.labelLarge,
                               ),
                               Text(
-                                '主商户管理员',
+                                UiStrings.of(context)!
+                                    .parentMerchantAdministrator,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                                 style: Theme.of(context).textTheme.bodySmall
                                     ?.copyWith(color: scheme.onSurfaceVariant),
                               ),
@@ -524,16 +537,18 @@ class _AccountScopeTree extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              '商户账户',
+              UiStrings.of(context)!.merchantAccount,
               style: textTheme.labelMedium?.copyWith(
                 color: scheme.onSurfaceVariant,
               ),
             ),
             const SizedBox(height: 8),
             if (mainShops.isEmpty)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.symmetric(vertical: 12),
-                child: Text('当前账号尚未关联主商户'),
+                child: Text(
+                  UiStrings.of(context)!.thisAccountHasNoLinkedParent,
+                ),
               )
             else
               for (final mainShop in mainShops) ...[
@@ -541,7 +556,8 @@ class _AccountScopeTree extends StatelessWidget {
                   key: Key('main-shop-scope-${mainShop.shopId}'),
                   icon: Icons.storefront_rounded,
                   name: mainShop.shopName,
-                  description: '主商户 · 当前账号',
+                  description: UiStrings.of(context)!
+                      .parentMerchantCurrentAccount,
                 ),
                 for (final subShop in subShops.where(
                   (shop) => shop.mainShopId == mainShop.shopId,
@@ -558,13 +574,14 @@ class _AccountScopeTree extends StatelessWidget {
                       key: Key('sub-shop-scope-${subShop.shopId}'),
                       icon: Icons.subdirectory_arrow_right_rounded,
                       name: subShop.shopName,
-                      description: '独立账号 · 主商户可代管商品',
+                      description: UiStrings.of(context)!
+                          .separateAccountTheParentMerchantCan,
                     ),
                   ),
               ],
             const SizedBox(height: 8),
             Text(
-              '此处显示当前账号的管理范围，不会切换登录身份。',
+              UiStrings.of(context)!.thisShowsWhatTheSignedIn,
               style: textTheme.bodySmall?.copyWith(
                 color: scheme.onSurfaceVariant,
               ),
@@ -667,11 +684,15 @@ class _SidebarItem extends StatelessWidget {
               ),
               if (!compact) ...[
                 const SizedBox(width: 13),
-                Text(
-                  label,
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: selected ? foreground : scheme.onSurface,
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                Expanded(
+                  child: Text(
+                    label,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: selected ? foreground : scheme.onSurface,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    ),
                   ),
                 ),
               ],
@@ -684,7 +705,7 @@ class _SidebarItem extends StatelessWidget {
       button: true,
       selected: selected,
       label: label,
-      child: compact ? Tooltip(message: label, child: item) : item,
+      child: Tooltip(message: label, child: item),
     );
   }
 }

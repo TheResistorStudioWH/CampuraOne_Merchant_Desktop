@@ -1,3 +1,5 @@
+import '../../l10n/ui_strings.dart';
+
 import 'dart:async';
 import 'dart:io';
 
@@ -123,7 +125,7 @@ class AppController extends Notifier<AppState> {
     } catch (error) {
       state = AppState(
         initialized: true,
-        error: '无法初始化本地数据：${_message(error)}',
+        error: uiStrings.couldNotLoadLocalData((_message(error)).toString()),
       );
     }
   }
@@ -174,7 +176,7 @@ class AppController extends Notifier<AppState> {
       state = state.copyWith(
         busy: false,
         catalog: current.copyWith(products: [...current.products, product]),
-        notice: '已新增商品「${product.productName}」',
+        notice: uiStrings.added((product.productName).toString()),
       );
       return product;
     } catch (error) {
@@ -198,7 +200,7 @@ class AppController extends Notifier<AppState> {
               .map((item) => item.productId == productId ? product : item)
               .toList(growable: false),
         ),
-        notice: '已保存商品「${product.productName}」',
+        notice: uiStrings.saved((product.productName).toString()),
       );
       return product;
     } catch (error) {
@@ -216,7 +218,9 @@ class AppController extends Notifier<AppState> {
           (event) => event.productId == product.productId,
         ) ==
         true) {
-      state = state.copyWith(error: '该商品关联了促销，请先在营销工作台处理相关促销。');
+      state = state.copyWith(
+        error: uiStrings.removeThisProductFromItsPromotions,
+      );
       return false;
     }
     state = state.copyWith(busy: true, error: null);
@@ -229,7 +233,7 @@ class AppController extends Notifier<AppState> {
               .where((item) => item.productId != product.productId)
               .toList(growable: false),
         ),
-        notice: '已删除商品「${product.productName}」',
+        notice: uiStrings.deleted((product.productName).toString()),
       );
       return true;
     } catch (error) {
@@ -251,7 +255,7 @@ class AppController extends Notifier<AppState> {
         busy: false,
         catalog: catalog,
         marketing: marketing,
-        notice: '已恢复标准演示数据，登录状态保持不变。',
+        notice: uiStrings.originalDemoDataRestoredYouAre,
       );
       return true;
     } catch (error) {
@@ -280,7 +284,9 @@ class AppController extends Notifier<AppState> {
       state = state.copyWith(
         busy: false,
         marketing: current.copyWith(promotions: next),
-        notice: saleId == null ? '已创建本地促销' : '已保存本地促销',
+        notice: saleId == null
+            ? uiStrings.localPromotionCreated
+            : uiStrings.localPromotionSaved,
       );
       return saved;
     } catch (error) {
@@ -302,7 +308,7 @@ class AppController extends Notifier<AppState> {
               .where((item) => item.saleId != saleId)
               .toList(),
         ),
-        notice: '已删除本地促销',
+        notice: uiStrings.localPromotionDeleted,
       );
       return true;
     } catch (error) {
@@ -330,7 +336,9 @@ class AppController extends Notifier<AppState> {
       state = state.copyWith(
         busy: false,
         marketing: current.copyWith(advertisements: next),
-        notice: adId == null ? '已添加本地广告预览' : '已保存本地广告预览',
+        notice: adId == null
+            ? uiStrings.localAdPreviewAdded
+            : uiStrings.localAdPreviewSaved,
       );
       return saved;
     } catch (error) {
@@ -352,7 +360,7 @@ class AppController extends Notifier<AppState> {
               .where((item) => item.adId != adId)
               .toList(),
         ),
-        notice: '已删除本地广告预览',
+        notice: uiStrings.localAdPreviewDeleted,
       );
       return true;
     } catch (error) {
@@ -373,7 +381,9 @@ class AppController extends Notifier<AppState> {
     } catch (error) {
       state = state.copyWith(
         appearance: previous,
-        error: '无法保存外观设置：${_message(error)}',
+        error: uiStrings.couldNotSaveAppearanceSettings(
+          (_message(error)).toString(),
+        ),
       );
       return false;
     }
@@ -403,7 +413,7 @@ String _message(Object error) {
     return error.errors.values.join('；');
   }
   if (error is FileSystemException) {
-    return '无法访问本地数据文件';
+    return uiStrings.couldNotAccessTheLocalData;
   }
   return error.toString().replaceFirst(RegExp(r'^[^:]+:\s*'), '');
 }

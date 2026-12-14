@@ -6,6 +6,7 @@ import 'package:campura_one_merchant/src/domain/models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   late Directory temporaryDirectory;
   late String seed;
 
@@ -115,7 +116,7 @@ void main() {
     final recovered = repository();
     final result = await recovered.loadCatalog();
     expect(result.value.products, hasLength(4));
-    expect(result.recoveryNotice, contains('已保留副本'));
+    expect(result.recoveryNotice, contains('A copy was saved'));
     final preserved = temporaryDirectory.listSync().whereType<File>().where(
       (file) => file.path.contains('.corrupt-'),
     );
@@ -215,7 +216,7 @@ void main() {
 
     final recovered = await repository.loadAppearance();
     expect(recovered.value, const AppearanceSettings());
-    expect(recovered.recoveryNotice, contains('已保留副本'));
+    expect(recovered.recoveryNotice, contains('A copy was saved'));
     expect(
       temporaryDirectory.listSync().whereType<File>().where(
         (file) => file.path.contains('appearance_v1.json.corrupt-'),

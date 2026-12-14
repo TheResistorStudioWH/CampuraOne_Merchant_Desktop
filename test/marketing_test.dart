@@ -6,6 +6,7 @@ import 'package:campura_one_merchant/src/domain/models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   late Directory directory;
   late CatalogSnapshot catalog;
 
@@ -166,7 +167,7 @@ void main() {
       supportDirectory: directory,
     ).loadMarketing();
     expect(recovered.value.promotions, isEmpty);
-    expect(recovered.recoveryNotice, contains('已保留副本'));
+    expect(recovered.recoveryNotice, contains('A copy was saved'));
     expect(
       directory.listSync().whereType<File>().where(
         (file) => file.path.contains('marketing_v1.json.corrupt-'),

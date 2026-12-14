@@ -1,3 +1,5 @@
+import '../../l10n/ui_strings.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -24,7 +26,7 @@ class AppearanceButton extends ConsumerWidget {
     );
     return IconButton.filledTonal(
       key: const Key('appearance-open'),
-      tooltip: '外观与主题',
+      tooltip: UiStrings.of(context)!.appearanceAndTheme,
       onPressed: () => showAppearanceDialog(context),
       icon: ThemePaletteIcon(preset: preset, compact: compact),
     );
@@ -124,14 +126,14 @@ class AppearanceDialog extends ConsumerWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                '外观与主题',
+                                UiStrings.of(context)!.appearanceAndTheme,
                                 style: Theme.of(context)
                                     .textTheme
                                     .headlineSmall,
                               ),
                               const SizedBox(height: 3),
                               Text(
-                                '为不同类型的校园门店选择一套 Material 3 配色。',
+                                UiStrings.of(context)!.chooseAColorThemeForYour,
                                 style: TextStyle(
                                   color: scheme.onSurfaceVariant,
                                 ),
@@ -140,7 +142,7 @@ class AppearanceDialog extends ConsumerWidget {
                           ),
                         ),
                         IconButton(
-                          tooltip: '关闭',
+                          tooltip: UiStrings.of(context)!.close,
                           onPressed: () => Navigator.pop(context),
                           icon: const Icon(Icons.close_rounded),
                         ),
@@ -148,27 +150,27 @@ class AppearanceDialog extends ConsumerWidget {
                     ),
                     const SizedBox(height: 26),
                     Text(
-                      '显示模式',
+                      UiStrings.of(context)!.displayMode,
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     const SizedBox(height: 10),
                     SegmentedButton<AppearanceBrightness>(
                       key: const Key('appearance-brightness'),
-                      segments: const [
+                      segments: [
                         ButtonSegment(
                           value: AppearanceBrightness.system,
                           icon: Icon(Icons.brightness_auto_rounded),
-                          label: Text('跟随系统'),
+                          label: Text(UiStrings.of(context)!.system),
                         ),
                         ButtonSegment(
                           value: AppearanceBrightness.light,
                           icon: Icon(Icons.light_mode_outlined),
-                          label: Text('浅色'),
+                          label: Text(UiStrings.of(context)!.light),
                         ),
                         ButtonSegment(
                           value: AppearanceBrightness.dark,
                           icon: Icon(Icons.dark_mode_outlined),
-                          label: Text('深色'),
+                          label: Text(UiStrings.of(context)!.dark),
                         ),
                       ],
                       selected: {settings.brightness},
@@ -182,12 +184,12 @@ class AppearanceDialog extends ConsumerWidget {
                     ),
                     const SizedBox(height: 26),
                     Text(
-                      '主题颜色',
+                      UiStrings.of(context)!.themeColor,
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '暖色更有食欲，青绿更清爽；所有文字均使用自动对比色。',
+                      UiStrings.of(context)!.textContrastAdjustsToTheSelected,
                       style: TextStyle(color: scheme.onSurfaceVariant),
                     ),
                     const SizedBox(height: 14),
@@ -227,7 +229,7 @@ class AppearanceDialog extends ConsumerWidget {
                       alignment: Alignment.centerRight,
                       child: FilledButton(
                         onPressed: () => Navigator.pop(context),
-                        child: const Text('完成'),
+                        child: Text(UiStrings.of(context)!.done),
                       ),
                     ),
                   ],

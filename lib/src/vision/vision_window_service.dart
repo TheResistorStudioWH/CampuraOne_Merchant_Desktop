@@ -1,3 +1,5 @@
+import '../../l10n/ui_strings.dart';
+
 import 'dart:async';
 import 'dart:io';
 
@@ -26,7 +28,7 @@ class VisionWindowService with TrayListener {
   Future<void> _showMacMenu() async {
     final shown = await _macMenuChannel.invokeMethod<bool>('show');
     if (shown != true) {
-      throw StateError('状态栏菜单未能打开');
+      throw StateError(uiStrings.couldNotOpenTheSystemTray);
     }
   }
 
@@ -47,10 +49,10 @@ class VisionWindowService with TrayListener {
   Future<void> initializeTray() async {
     if (!Platform.isWindows || _trayReady) return;
     await trayManager.setIcon('assets/icons/vision_tray.ico');
-    await trayManager.setToolTip('域校屿商家 · 视觉分析');
+    await trayManager.setToolTip(uiStrings.campuraOneMerchantVision);
     await trayManager.setContextMenu(
       Menu(
-        items: [MenuItem(key: 'open_vision', label: '打开视觉分析')],
+        items: [MenuItem(key: 'open_vision', label: uiStrings.openVision)],
       ),
     );
     trayManager.addListener(this);
@@ -60,7 +62,7 @@ class VisionWindowService with TrayListener {
   void _openFromTray() {
     unawaited(
       open().catchError((Object error, StackTrace stack) {
-        debugPrint('打开视觉分析窗口失败：$error');
+        debugPrint(uiStrings.couldNotOpenVision((error).toString()));
       }),
     );
   }

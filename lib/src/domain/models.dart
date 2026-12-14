@@ -1,3 +1,5 @@
+import '../../l10n/ui_strings.dart';
+
 import 'dart:convert';
 
 const _unset = Object();
@@ -9,12 +11,12 @@ Map<String, dynamic> _asMap(Object? value, String label) {
   if (value is Map) {
     return Map<String, dynamic>.from(value);
   }
-  throw FormatException('$label 必须是 JSON 对象');
+  throw FormatException(uiStrings.mustBeAJsonObject((label).toString()));
 }
 
 List<Map<String, dynamic>> _asMapList(Object? value, String label) {
   if (value is! List) {
-    throw FormatException('$label 必须是 JSON 数组');
+    throw FormatException(uiStrings.mustBeAJsonArray((label).toString()));
   }
   return value.map((item) => _asMap(item, label)).toList(growable: false);
 }
@@ -28,7 +30,7 @@ int _asInt(Object? value, String label) {
   }
   final parsed = int.tryParse(value?.toString() ?? '');
   if (parsed == null) {
-    throw FormatException('$label 必须是整数');
+    throw FormatException(uiStrings.mustBeAnInteger((label).toString()));
   }
   return parsed;
 }
@@ -44,7 +46,7 @@ String _asString(Object? value, String label) {
   if (value is String) {
     return value;
   }
-  throw FormatException('$label 必须是字符串');
+  throw FormatException(uiStrings.mustBeAString((label).toString()));
 }
 
 String? _asNullableString(Object? value, String label) {
@@ -59,7 +61,7 @@ List<int>? _asNullableIntList(Object? value, String label) {
     return null;
   }
   if (value is! List) {
-    throw FormatException('$label 必须是数组');
+    throw FormatException(uiStrings.mustBeAnArray((label).toString()));
   }
   return value.map((item) => _asInt(item, label)).toList(growable: false);
 }
@@ -69,7 +71,7 @@ List<String>? _asNullableStringList(Object? value, String label) {
     return null;
   }
   if (value is! List) {
-    throw FormatException('$label 必须是数组');
+    throw FormatException(uiStrings.mustBeAnArray((label).toString()));
   }
   return value.map((item) => _asString(item, label)).toList(growable: false);
 }
@@ -84,7 +86,7 @@ DateTime? _asNullableDateTime(Object? value, String label) {
   final source = _asString(value, label);
   final parsed = DateTime.tryParse(source.replaceFirst(' ', 'T'));
   if (parsed == null) {
-    throw FormatException('$label 不是有效时间');
+    throw FormatException(uiStrings.isNotAValidDateAnd((label).toString()));
   }
   return parsed;
 }
@@ -108,11 +110,11 @@ int? parsePriceInCents(String source) {
 
 int _priceFromJson(Object? value) {
   if (value is num && (!value.isFinite || value.isNegative)) {
-    throw const FormatException('price 超出允许范围');
+    throw FormatException(uiStrings.priceIsOutsideTheAllowedRange);
   }
   final parsed = parsePriceInCents(value?.toString() ?? '');
   if (parsed == null) {
-    throw const FormatException('price 必须符合 DECIMAL(10,2)');
+    throw FormatException(uiStrings.priceMustConformToDecimal);
   }
   return parsed;
 }
@@ -485,24 +487,24 @@ class ProductDraft {
     final errors = <String, String>{};
     final name = productName.trim();
     if (name.isEmpty || name.length > 100) {
-      errors['productName'] = '名称需要 1–100 个字符';
+      errors['productName'] = uiStrings.enterANameOfCharacters;
     }
     if (parsePriceInCents(priceText) == null) {
-      errors['price'] = '请输入 0–99999999.99 之间、最多两位小数的价格';
+      errors['price'] = uiStrings.enterAPriceFromToWith;
     }
     if (!catalog.mainShops.any((shop) => shop.shopId == mainShopId)) {
-      errors['mainShopID'] = '所属主商户不存在';
+      errors['mainShopID'] = uiStrings.theParentMerchantDoesNotExist;
     }
     if (categoryId != null &&
         !catalog.categories.any((item) => item.categoryId == categoryId)) {
-      errors['categoryID'] = '所选分类不存在';
+      errors['categoryID'] = uiStrings.theSelectedCategoryDoesNotExist;
     }
     if (subShopId != null) {
       final matches = catalog.subShops.where(
         (shop) => shop.shopId == subShopId,
       );
       if (matches.isEmpty || matches.first.mainShopId != mainShopId) {
-        errors['subShopID'] = '子商户必须属于当前主商户';
+        errors['subShopID'] = uiStrings.theBranchStoreMustBelongTo;
       }
     }
     return errors;
@@ -515,7 +517,7 @@ class ProductDraft {
   }) {
     final cents = parsePriceInCents(priceText);
     if (cents == null) {
-      throw const FormatException('商品价格无效');
+      throw FormatException(uiStrings.invalidProductPrice);
     }
     String? cleaned(String? value) {
       final result = value?.trim();
@@ -576,7 +578,9 @@ class CatalogSnapshot {
   }
 
   factory CatalogSnapshot.fromJsonString(String source) {
-    return CatalogSnapshot.fromJson(_asMap(jsonDecode(source), '商品目录'));
+    return CatalogSnapshot.fromJson(
+      _asMap(jsonDecode(source), uiStrings.productCatalog),
+    );
   }
 
   MainShop? mainShopById(int id) {

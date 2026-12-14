@@ -1,3 +1,5 @@
+import '../../l10n/ui_strings.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -100,7 +102,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                           const SizedBox(height: 28),
                                         ],
                                         Text(
-                                          '欢迎回来',
+                                          UiStrings.of(context)!.welcomeBack,
                                           style: Theme.of(context)
                                               .textTheme
                                               .headlineMedium
@@ -110,7 +112,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                         ),
                                         const SizedBox(height: 8),
                                         Text(
-                                          '登录已审批的商家账号以管理商品。',
+                                          UiStrings.of(context)!
+                                              .signInWithYourApprovedMerchant,
                                           style: Theme.of(context)
                                               .textTheme
                                               .bodyMedium
@@ -155,15 +158,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                             AutofillHints.username,
                                           ],
                                           textInputAction: TextInputAction.next,
-                                          decoration: const InputDecoration(
-                                            labelText: '商家账号',
+                                          decoration: InputDecoration(
+                                            labelText: UiStrings.of(context)!
+                                                .merchantUsername,
                                             prefixIcon: Icon(
                                               Icons.person_outline_rounded,
                                             ),
                                           ),
                                           validator: (value) =>
                                               (value?.trim().isEmpty ?? true)
-                                              ? '请输入商家账号'
+                                              ? UiStrings.of(context)!
+                                                    .enterYourMerchantUsername
                                               : null,
                                         ),
                                         const SizedBox(height: 16),
@@ -178,14 +183,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                           textInputAction: TextInputAction.done,
                                           onFieldSubmitted: (_) => _submit(),
                                           decoration: InputDecoration(
-                                            labelText: '密码',
+                                            labelText: UiStrings.of(context)!
+                                                .password,
                                             prefixIcon: const Icon(
                                               Icons.lock_outline_rounded,
                                             ),
                                             suffixIcon: IconButton(
                                               tooltip: _hidePassword
-                                                  ? '显示密码'
-                                                  : '隐藏密码',
+                                                  ? UiStrings.of(context)!
+                                                        .showPassword
+                                                  : UiStrings.of(context)!
+                                                        .hidePassword,
                                               onPressed: () => setState(
                                                 () => _hidePassword =
                                                     !_hidePassword,
@@ -200,7 +208,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                           ),
                                           validator: (value) =>
                                               (value?.isEmpty ?? true)
-                                              ? '请输入密码'
+                                              ? UiStrings.of(context)!
+                                                    .enterYourPassword
                                               : null,
                                         ),
                                         const SizedBox(height: 24),
@@ -224,7 +233,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                                 )
                                               : const Icon(Icons.login_rounded),
                                           label: Text(
-                                            appState.busy ? '正在登录…' : '登录',
+                                            appState.busy
+                                                ? UiStrings.of(context)!
+                                                      .signingIn
+                                                : UiStrings.of(context)!.signIn,
                                           ),
                                         ),
                                         const SizedBox(height: 12),
@@ -241,7 +253,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                           icon: const Icon(
                                             Icons.auto_fix_high_rounded,
                                           ),
-                                          label: const Text('使用演示账号'),
+                                          label: Text(
+                                            UiStrings.of(context)!
+                                                .useDemoAccount,
+                                          ),
                                         ),
                                         const SizedBox(height: 20),
                                         Container(
@@ -255,7 +270,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                             ),
                                           ),
                                           child: Text(
-                                            '本原型仅在设备本地保存会话，不会保存密码。',
+                                            UiStrings.of(
+                                              context,
+                                            )!.thisPrototypeStoresTheSessionOn,
                                             style: Theme.of(context)
                                                 .textTheme
                                                 .bodySmall
@@ -310,7 +327,7 @@ class _LoginIntroduction extends StatelessWidget {
         ),
         const SizedBox(height: 22),
         Text(
-          '把门店的日常管理，\n放在一个清晰的桌面。',
+          UiStrings.of(context)!.manageYourCampusStoreFromOne,
           style: Theme.of(context).textTheme.displaySmall?.copyWith(
             fontWeight: FontWeight.w700,
             height: 1.18,
@@ -319,18 +336,27 @@ class _LoginIntroduction extends StatelessWidget {
         ),
         const SizedBox(height: 24),
         Text(
-          '专注当前可用的总览与商品管理，数据保存在本机，适合比赛现场稳定演示。',
+          UiStrings.of(context)!.reviewStoreActivityAndManageProducts,
           style: Theme.of(context).textTheme.titleMedium
               ?.copyWith(color: colorScheme.onSurfaceVariant, height: 1.55),
         ),
         const SizedBox(height: 42),
-        const Wrap(
+        Wrap(
           spacing: 12,
           runSpacing: 12,
           children: [
-            _Capability(icon: Icons.dashboard_outlined, label: '经营总览'),
-            _Capability(icon: Icons.inventory_2_outlined, label: '商品 CRUD'),
-            _Capability(icon: Icons.offline_bolt_outlined, label: '离线可用'),
+            _Capability(
+              icon: Icons.dashboard_outlined,
+              label: UiStrings.of(context)!.dashboard,
+            ),
+            _Capability(
+              icon: Icons.inventory_2_outlined,
+              label: UiStrings.of(context)!.productManagement,
+            ),
+            _Capability(
+              icon: Icons.offline_bolt_outlined,
+              label: UiStrings.of(context)!.availableOffline,
+            ),
           ],
         ),
       ],

@@ -59,6 +59,7 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
+  generate: true
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
@@ -67,6 +68,7 @@ flutter:
 
   assets:
     - assets/demo/catalog_seed.json
+    - assets/demo/catalog_seed_en.json
     - assets/demo/images/
     - assets/icons/vision_tray.ico
 

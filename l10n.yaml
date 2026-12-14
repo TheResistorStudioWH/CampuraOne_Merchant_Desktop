@@ -1,0 +1,6 @@
+arb-dir: lib/l10n
+output-dir: lib/l10n/generated
+template-arb-file: app_en.arb
+output-class: UiStrings
+output-localization-file: ui_strings.dart
+use-escaping: true

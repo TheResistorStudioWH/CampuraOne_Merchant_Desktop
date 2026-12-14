@@ -1,3 +1,5 @@
+import '../../l10n/ui_strings.dart';
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -187,7 +189,7 @@ class LocalAuthRepository implements AuthRepository {
     try {
       final decoded = jsonDecode(source);
       if (decoded is! Map) {
-        throw const FormatException('会话文件根节点必须是对象');
+        throw FormatException(uiStrings.theSessionFileMustContainA);
       }
       return RepositoryLoad(
         MerchantSession.fromJson(Map<String, dynamic>.from(decoded)),
@@ -196,7 +198,9 @@ class LocalAuthRepository implements AuthRepository {
       final preserved = await _quarantine(_sessionFile);
       return RepositoryLoad(
         null,
-        recoveryNotice: '已保留损坏的会话文件（${preserved.uri.pathSegments.last}），请重新登录。',
+        recoveryNotice: uiStrings.aCopyOfTheDamagedSession(
+          (preserved.uri.pathSegments.last).toString(),
+        ),
       );
     }
   }
@@ -206,7 +210,9 @@ class LocalAuthRepository implements AuthRepository {
     await Future<void>.delayed(const Duration(milliseconds: 240));
     if (userName.trim() != demoMerchantUserName ||
         password != demoMerchantPassword) {
-      throw const AuthenticationException('账号或密码不正确，可使用页面上的演示账号。');
+      throw AuthenticationException(
+        uiStrings.incorrectUsernameOrPasswordYouCan,
+      );
     }
     final session = MerchantSession(
       userId: 1,
@@ -249,7 +255,7 @@ class LocalAppearanceRepository implements AppearanceRepository {
     try {
       final decoded = jsonDecode(source);
       if (decoded is! Map) {
-        throw const FormatException('外观设置根节点必须是对象');
+        throw FormatException(uiStrings.appearanceSettingsMustBeAJson);
       }
       return RepositoryLoad(
         AppearanceSettings.fromJson(Map<String, dynamic>.from(decoded)),
@@ -258,7 +264,9 @@ class LocalAppearanceRepository implements AppearanceRepository {
       final preserved = await _quarantine(_appearanceFile);
       return RepositoryLoad(
         const AppearanceSettings(),
-        recoveryNotice: '外观设置已恢复默认值；已保留副本 ${preserved.uri.pathSegments.last}。',
+        recoveryNotice: uiStrings.appearanceDefaultsWereRestoredACopy(
+          (preserved.uri.pathSegments.last).toString(),
+        ),
       );
     }
   }
@@ -313,8 +321,9 @@ class LocalCatalogRepository implements CatalogRepository {
       _snapshot = seed;
       return RepositoryLoad(
         seed,
-        recoveryNotice:
-            '商品数据损坏，已保留副本（${preserved.uri.pathSegments.last}）并恢复标准演示数据。',
+        recoveryNotice: uiStrings.theProductDataWasDamagedA(
+          (preserved.uri.pathSegments.last).toString(),
+        ),
       );
     }
   }
@@ -374,7 +383,7 @@ class LocalCatalogRepository implements CatalogRepository {
     _validate(draft, current);
     final existing = current.productById(productId);
     if (existing == null) {
-      throw StateError('要编辑的商品不存在');
+      throw StateError(uiStrings.theProductYouAreEditingNo);
     }
     final product = draft.toProduct(
       productId: productId,
@@ -394,7 +403,7 @@ class LocalCatalogRepository implements CatalogRepository {
   Future<void> deleteProduct(int productId) async {
     final current = await _requireSnapshot();
     if (current.productById(productId) == null) {
-      throw StateError('要删除的商品不存在');
+      throw StateError(uiStrings.theProductYouAreDeletingNo);
     }
     final next = current.copyWith(
       products: current.products
@@ -466,8 +475,9 @@ class LocalMarketingRepository implements MarketingRepository {
       _snapshot = empty;
       return RepositoryLoad(
         empty,
-        recoveryNotice:
-            '营销数据损坏，已保留副本（${preserved.uri.pathSegments.last}）并恢复空目录。',
+        recoveryNotice: uiStrings.theMarketingDataWasDamagedA(
+          (preserved.uri.pathSegments.last).toString(),
+        ),
       );
     }
   }
@@ -510,7 +520,7 @@ class LocalMarketingRepository implements MarketingRepository {
   ) async {
     final current = await _current();
     final existing = current.promotionById(saleId);
-    if (existing == null) throw StateError('促销事件不存在');
+    if (existing == null) throw StateError(uiStrings.thePromotionDoesNotExist);
     final errors = draft.validationErrors(catalog);
     if (errors.isNotEmpty) throw MarketingValidationException(errors);
     final updated = draft.toEvent(saleId, existing.createdAt, DateTime.now());
@@ -528,8 +538,8 @@ class LocalMarketingRepository implements MarketingRepository {
         img: ad.img,
       ).validationErrors(next);
       if (adErrors.isNotEmpty) {
-        throw const MarketingValidationException({
-          'period': '修改后的促销时段不能排除已有广告，请先调整广告时段',
+        throw MarketingValidationException({
+          'period': uiStrings.adjustTheLinkedAdsSoThey,
         });
       }
     }
@@ -540,9 +550,12 @@ class LocalMarketingRepository implements MarketingRepository {
   @override
   Future<void> deletePromotion(int saleId) async {
     final current = await _current();
-    if (current.promotionById(saleId) == null) throw StateError('促销事件不存在');
+    if (current.promotionById(saleId) == null)
+      throw StateError(uiStrings.thePromotionDoesNotExist);
     if (current.adsFor(saleId).isNotEmpty) {
-      throw const MarketingValidationException({'ads': '请先删除该促销下的广告'});
+      throw MarketingValidationException({
+        'ads': uiStrings.deleteThePromotionSAdsFirst,
+      });
     }
     await _persist(
       current.copyWith(
@@ -582,9 +595,11 @@ class LocalMarketingRepository implements MarketingRepository {
     for (final item in current.advertisements) {
       if (item.adId == adId) existing = item;
     }
-    if (existing == null) throw StateError('广告不存在');
+    if (existing == null) throw StateError(uiStrings.theAdNoLongerExists);
     if (draft.saleId != existing.saleId) {
-      throw const MarketingValidationException({'saleID': '广告不能转移到另一条促销'});
+      throw MarketingValidationException({
+        'saleID': uiStrings.anAdStaysLinkedToIts,
+      });
     }
     final errors = draft.validationErrors(current);
     if (errors.isNotEmpty) throw MarketingValidationException(errors);
@@ -607,7 +622,7 @@ class LocalMarketingRepository implements MarketingRepository {
   Future<void> deleteAdvertisement(int adId) async {
     final current = await _current();
     if (!current.advertisements.any((item) => item.adId == adId)) {
-      throw StateError('广告不存在');
+      throw StateError(uiStrings.theAdNoLongerExists);
     }
     await _persist(
       current.copyWith(

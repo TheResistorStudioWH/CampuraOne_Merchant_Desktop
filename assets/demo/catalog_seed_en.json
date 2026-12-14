@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "mainShops": [
+    {
+      "shopID": 1,
+      "shopName": "Demo Coffee Shop",
+      "shopAddress": ["Main Campus", "Student Services Area", "First floor, A-01"],
+      "shopSlogan": "Demo campus coffee shop",
+      "subShopsList": [1],
+      "productsList": [1, 2, 3, 4],
+      "adIDs": [],
+      "shopLogo": null,
+      "shopImg": null,
+      "saleIDs": [],
+      "schoolID": 1,
+      "areaID": 1,
+      "accountID": 1,
+      "createdAt": "2026-05-27 16:57:23",
+      "updatedAt": "2026-05-27 16:57:23"
+    }
+  ],
+  "subShops": [
+    {
+      "shopID": 1,
+      "shopName": "Demo Coffee Shop Branch",
+      "shopAddress": ["Main Campus", "Student Services Area", "First floor, A-02"],
+      "productsList": [2, 4],
+      "shopImg": null,
+      "mainShopID": 1,
+      "saleList": [],
+      "takeOutLink": null,
+      "accountID": 2,
+      "createdAt": "2026-06-02 19:13:07",
+      "updatedAt": "2026-06-02 19:13:07"
+    }
+  ],
+  "categories": [
+    {
+      "categoryID": 1,
+      "categoryName": "Coffee",
+      "categoryIcon": "cup.and.saucer.fill",
+      "categoryColor": "brown",
+      "createdAt": "2026-06-15 14:15:55",
+      "updatedAt": "2026-06-15 14:15:55"
+    },
+    {
+      "categoryID": 2,
+      "categoryName": "Tea and milk tea",
+      "categoryIcon": "takeoutbag.and.cup.and.straw.fill",
+      "categoryColor": "orange",
+      "createdAt": "2026-06-15 14:15:55",
+      "updatedAt": "2026-06-15 14:15:55"
+    },
+    {
+      "categoryID": 3,
+      "categoryName": "Food",
+      "categoryIcon": "fork.knife",
+      "categoryColor": "red",
+      "createdAt": "2026-06-15 14:15:55",
+      "updatedAt": "2026-06-15 14:19:16"
+    },
+    {
+      "categoryID": 4,
+      "categoryName": "Bakery and desserts",
+      "categoryIcon": "birthday.cake.fill",
+      "categoryColor": "pink",
+      "createdAt": "2026-06-15 14:15:55",
+      "updatedAt": "2026-06-15 14:15:55"
+    },
+    {
+      "categoryID": 5,
+      "categoryName": "Fruit and fresh produce",
+      "categoryIcon": "carrot.fill",
+      "categoryColor": "green",
+      "createdAt": "2026-06-15 14:15:55",
+      "updatedAt": "2026-06-15 14:15:55"
+    },
+    {
+      "categoryID": 6,
+      "categoryName": "Books and stationery",
+      "categoryIcon": "book.closed.fill",
+      "categoryColor": "blue",
+      "createdAt": "2026-06-15 14:15:55",
+      "updatedAt": "2026-06-15 14:15:55"
+    },
+    {
+      "categoryID": 7,
+      "categoryName": "Clothing and accessories",
+      "categoryIcon": "tshirt.fill",
+      "categoryColor": "purple",
+      "createdAt": "2026-06-15 14:15:55",
+      "updatedAt": "2026-06-15 14:15:55"
+    }
+  ],
+  "products": [
+    {
+      "productID": 1,
+      "productName": "Demo latte",
+      "categoryID": 1,
+      "price": "12.50",
+      "productImg": "assets/demo/images/03-latte-L.png",
+      "productIntro": "Sold directly by the parent merchant",
+      "mainShopID": 1,
+      "subShopID": null,
+      "createdAt": "2026-06-02 19:08:51",
+      "updatedAt": "2026-06-15 14:17:48"
+    },
+    {
+      "productID": 2,
+      "productName": "Demo grilled sausage",
+      "categoryID": 3,
+      "price": "6.00",
+      "productImg": "assets/demo/images/04-sausage-S.png",
+      "productIntro": "Sold by the branch store",
+      "mainShopID": 1,
+      "subShopID": 1,
+      "createdAt": "2026-06-02 19:14:05",
+      "updatedAt": "2026-06-15 14:20:07"
+    },
+    {
+      "productID": 3,
+      "productName": "Iced Americano",
+      "categoryID": 1,
+      "price": "12.00",
+      "productImg": "assets/demo/images/01-americano-S.png",
+      "productIntro": "A light, low-sugar coffee for a break between classes.",
+      "mainShopID": 1,
+      "subShopID": null,
+      "createdAt": "2026-06-05 02:07:26",
+      "updatedAt": "2026-06-15 14:17:48"
+    },
+    {
+      "productID": 4,
+      "productName": "Ham and cheese sandwich",
+      "categoryID": 3,
+      "price": "18.00",
+      "productImg": "assets/demo/images/02-breakfast-L.png",
+      "productIntro": "Toasted bread with cheese, ham, and lettuce.",
+      "mainShopID": 1,
+      "subShopID": 1,
+      "createdAt": "2026-06-05 02:07:26",
+      "updatedAt": "2026-06-15 14:20:07"
+    }
+  ]
+}

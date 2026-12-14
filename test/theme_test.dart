@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   test('所有主题的核心文字和容器达到 WCAG AA 对比度', () {
     for (final preset in MerchantThemePreset.values) {
       for (final brightness in Brightness.values) {

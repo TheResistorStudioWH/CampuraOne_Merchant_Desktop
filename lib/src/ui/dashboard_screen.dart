@@ -1,3 +1,5 @@
+import '../../l10n/ui_strings.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -16,21 +18,32 @@ class DashboardScreen extends ConsumerWidget {
     final appState = ref.watch(appControllerProvider);
     final catalog = appState.catalog;
     if (catalog == null) {
-      return const Center(child: Text('商品数据暂不可用'));
+      return Center(child: Text(UiStrings.of(context)!.productDataUnavailable));
     }
     final permittedShopIds = appState.session?.shopIds.toSet() ?? <int>{};
     final managedSubShopCount = catalog.subShops
-        .where((shop) => permittedShopIds.isEmpty || permittedShopIds.contains(shop.mainShopId))
+        .where(
+          (shop) =>
+              permittedShopIds.isEmpty ||
+              permittedShopIds.contains(shop.mainShopId),
+        )
         .length;
     final products = catalog.products
         .where(
-          (product) => permittedShopIds.isEmpty || permittedShopIds.contains(product.mainShopId),
+          (product) =>
+              permittedShopIds.isEmpty ||
+              permittedShopIds.contains(product.mainShopId),
         )
         .toList(growable: false);
     final directCount = products.where((item) => item.subShopId == null).length;
     final subShopCount = products.length - directCount;
-    final usedCategories = products.map((item) => item.categoryId).whereType<int>().toSet().length;
-    final recent = [...products]..sort((left, right) => right.updatedAt.compareTo(left.updatedAt));
+    final usedCategories = products
+        .map((item) => item.categoryId)
+        .whereType<int>()
+        .toSet()
+        .length;
+    final recent = [...products]
+      ..sort((left, right) => right.updatedAt.compareTo(left.updatedAt));
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -59,7 +72,10 @@ class DashboardScreen extends ConsumerWidget {
                   children: [
                     Expanded(
                       flex: 5,
-                      child: _CategoryDistribution(products: products, catalog: catalog),
+                      child: _CategoryDistribution(
+                        products: products,
+                        catalog: catalog,
+                      ),
                     ),
                     const SizedBox(width: 16),
                     Expanded(
@@ -74,7 +90,10 @@ class DashboardScreen extends ConsumerWidget {
               else ...[
                 _CategoryDistribution(products: products, catalog: catalog),
                 const SizedBox(height: 16),
-                _RecentProducts(products: recent.take(5).toList(growable: false), catalog: catalog),
+                _RecentProducts(
+                  products: recent.take(5).toList(growable: false),
+                  catalog: catalog,
+                ),
               ],
             ],
           ),
@@ -108,8 +127,15 @@ class _DashboardHero extends StatelessWidget {
             Container(
               width: 54,
               height: 54,
-              decoration: BoxDecoration(color: scheme.primary, shape: BoxShape.circle),
-              child: Icon(Icons.storefront_rounded, color: scheme.onPrimary, size: 28),
+              decoration: BoxDecoration(
+                color: scheme.primary,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.storefront_rounded,
+                color: scheme.onPrimary,
+                size: 28,
+              ),
             ),
             const SizedBox(width: 18),
             Expanded(
@@ -117,21 +143,26 @@ class _DashboardHero extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '经营概览',
+                    UiStrings.of(context)!.storeOverview,
                     style: Theme.of(context).textTheme.headlineSmall
                         ?.copyWith(color: scheme.onPrimaryContainer),
                   ),
                   const SizedBox(height: 5),
                   Text(
-                    '共管理 $productCount 件商品，覆盖 $managedSubShopCount 个子商户目录。',
-                    style: TextStyle(color: scheme.onPrimaryContainer.withValues(alpha: 0.82)),
+                    UiStrings.of(context)!.productsManagedBranchCatalogs(
+                      (productCount).toString(),
+                      (managedSubShopCount).toString(),
+                    ),
+                    style: TextStyle(
+                      color: scheme.onPrimaryContainer.withValues(alpha: 0.82),
+                    ),
                   ),
                   const SizedBox(height: 14),
                   FilledButton.icon(
                     key: const Key('dashboard-add-product'),
                     onPressed: onAdd,
                     icon: const Icon(Icons.add_rounded),
-                    label: const Text('新增商品'),
+                    label: Text(UiStrings.of(context)!.newProduct),
                   ),
                 ],
               ),
@@ -160,10 +191,26 @@ class _MetricStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final metrics = [
-      (Icons.inventory_2_outlined, '$productCount', '商品总数'),
-      (Icons.storefront_outlined, '$directCount', '主店直营'),
-      (Icons.account_tree_outlined, '$managedCount', '代管商品'),
-      (Icons.category_outlined, '$categoryCount', '已用分类'),
+      (
+        Icons.inventory_2_outlined,
+        '$productCount',
+        UiStrings.of(context)!.totalProducts,
+      ),
+      (
+        Icons.storefront_outlined,
+        '$directCount',
+        UiStrings.of(context)!.directCatalog,
+      ),
+      (
+        Icons.account_tree_outlined,
+        '$managedCount',
+        UiStrings.of(context)!.managedProducts,
+      ),
+      (
+        Icons.category_outlined,
+        '$categoryCount',
+        UiStrings.of(context)!.categoriesInUse,
+      ),
     ];
     return Material(
       color: scheme.surfaceContainerLow,
@@ -179,7 +226,12 @@ class _MetricStrip extends StatelessWidget {
               child: Row(
                 children: [
                   for (var index = 0; index < metrics.length; index++) ...[
-                    if (index > 0) const VerticalDivider(width: 1, indent: 18, endIndent: 18),
+                    if (index > 0)
+                      const VerticalDivider(
+                        width: 1,
+                        indent: 18,
+                        endIndent: 18,
+                      ),
                     Expanded(
                       child: _MetricCell(
                         icon: metrics[index].$1,
@@ -242,7 +294,11 @@ class _MetricStrip extends StatelessWidget {
 }
 
 class _MetricCell extends StatelessWidget {
-  const _MetricCell({required this.icon, required this.value, required this.label});
+  const _MetricCell({
+    required this.icon,
+    required this.value,
+    required this.label,
+  });
 
   final IconData icon;
   final String value;
@@ -259,7 +315,8 @@ class _MetricCell extends StatelessWidget {
           const SizedBox(width: 12),
           Text(
             value,
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+            style: Theme.of(context).textTheme.titleLarge
+                ?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(width: 8),
           Expanded(
@@ -290,7 +347,11 @@ class _CategoryDistribution extends StatelessWidget {
       if (product.categoryId == null) {
         uncategorized++;
       } else {
-        counts.update(product.categoryId!, (value) => value + 1, ifAbsent: () => 1);
+        counts.update(
+          product.categoryId!,
+          (value) => value + 1,
+          ifAbsent: () => 1,
+        );
       }
     }
     final rows = catalog.categories
@@ -309,17 +370,20 @@ class _CategoryDistribution extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '分类分布',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+              UiStrings.of(context)!.productsByCategory,
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 4),
             Text(
-              '按当前商品数量统计',
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+              UiStrings.of(context)!.basedOnTheCurrentCatalog,
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: 20),
             if (rows.isEmpty && uncategorized == 0)
-              const _InlineEmpty(message: '暂无可统计的商品')
+              _InlineEmpty(message: UiStrings.of(context)!.noProductsToReport)
             else ...[
               for (final category in rows)
                 _DistributionRow(
@@ -334,7 +398,7 @@ class _CategoryDistribution extends StatelessWidget {
                 ),
               if (uncategorized > 0)
                 _DistributionRow(
-                  label: '未分类',
+                  label: UiStrings.of(context)!.uncategorized,
                   count: uncategorized,
                   maxCount: maxCount,
                   icon: Icons.help_outline_rounded,
@@ -371,7 +435,10 @@ class _DistributionRow extends StatelessWidget {
         children: [
           Icon(icon, size: 19, color: color),
           const SizedBox(width: 10),
-          SizedBox(width: 82, child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis)),
+          SizedBox(
+            width: 82,
+            child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+          ),
           const SizedBox(width: 12),
           Expanded(
             child: ClipRRect(
@@ -385,7 +452,10 @@ class _DistributionRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
-          SizedBox(width: 20, child: Text('$count', textAlign: TextAlign.right)),
+          SizedBox(
+            width: 20,
+            child: Text('$count', textAlign: TextAlign.right),
+          ),
         ],
       ),
     );
@@ -400,7 +470,7 @@ class _RecentProducts extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dateFormat = DateFormat('MM月dd日  HH:mm');
+    final dateFormat = DateFormat.MMMd(intlUiLocale).add_jm();
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(20),
@@ -411,17 +481,20 @@ class _RecentProducts extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    '最近更新',
+                    UiStrings.of(context)!.recentlyUpdated,
                     style: Theme.of(context).textTheme.titleMedium
                         ?.copyWith(fontWeight: FontWeight.w700),
                   ),
                 ),
-                TextButton(onPressed: () => context.go('/products'), child: const Text('查看全部')),
+                TextButton(
+                  onPressed: () => context.go('/products'),
+                  child: Text(UiStrings.of(context)!.viewAll),
+                ),
               ],
             ),
             const SizedBox(height: 8),
             if (products.isEmpty)
-              const _InlineEmpty(message: '还没有商品更新')
+              _InlineEmpty(message: UiStrings.of(context)!.noProductUpdatesYet)
             else
               for (final product in products)
                 InkWell(
@@ -433,7 +506,10 @@ class _RecentProducts extends StatelessWidget {
                       children: [
                         SizedBox.square(
                           dimension: 44,
-                          child: ProductImage(assetPath: product.productImg, borderRadius: 9),
+                          child: ProductImage(
+                            assetPath: product.productImg,
+                            borderRadius: 9,
+                          ),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -444,19 +520,24 @@ class _RecentProducts extends StatelessWidget {
                                 product.productName,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(fontWeight: FontWeight.w600),
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                               const SizedBox(height: 3),
                               Text(
                                 dateFormat.format(product.updatedAt),
-                                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                                ),
+                                style: Theme.of(context).textTheme.bodySmall
+                                    ?.copyWith(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onSurfaceVariant,
+                                    ),
                               ),
                             ],
                           ),
                         ),
-                        Text('¥${product.priceAsDecimal}'),
+                        Text(formatCatalogPrice(product.price)),
                       ],
                     ),
                   ),
@@ -480,7 +561,9 @@ class _InlineEmpty extends StatelessWidget {
       child: Center(
         child: Text(
           message,
-          style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
       ),
     );

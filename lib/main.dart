@@ -1,3 +1,5 @@
+import 'l10n/ui_strings.dart';
+
 import 'dart:io';
 
 import 'package:desktop_multi_window/desktop_multi_window.dart';
@@ -27,7 +29,11 @@ Future<void> main() async {
   );
   final catalogRepository = LocalCatalogRepository(
     supportDirectory: supportDirectory,
-    seedLoader: () => rootBundle.loadString('assets/demo/catalog_seed.json'),
+    seedLoader: () => rootBundle.loadString(
+      deviceUiLocale.languageCode == 'zh'
+          ? 'assets/demo/catalog_seed.json'
+          : 'assets/demo/catalog_seed_en.json',
+    ),
   );
   final appearanceRepository = LocalAppearanceRepository(
     supportDirectory: supportDirectory,
@@ -51,7 +57,7 @@ Future<void> main() async {
     try {
       await VisionWindowService.instance.initializeTray();
     } catch (error) {
-      debugPrint('视觉分析状态图标初始化失败：$error');
+      debugPrint(uiStrings.couldNotInitializeTheVisionTray((error).toString()));
     }
   }
 }

@@ -1,3 +1,5 @@
+import '../../l10n/ui_strings.dart';
+
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -24,37 +26,37 @@ class MerchantThemeDefinition {
 
 extension MerchantThemePresetVisuals on MerchantThemePreset {
   MerchantThemeDefinition get definition => switch (this) {
-    MerchantThemePreset.signatureOrange => const MerchantThemeDefinition(
-      name: '招牌暖橙',
-      description: '热食、咖啡与校园零售都适合',
+    MerchantThemePreset.signatureOrange => MerchantThemeDefinition(
+      name: uiStrings.warmOrange,
+      description: uiStrings.forFoodCoffeeAndCampusRetail,
       seed: Color(0xFFE85D04),
       secondary: Color(0xFFF4B400),
       tertiary: Color(0xFF168B65),
     ),
-    MerchantThemePreset.honeyGold => const MerchantThemeDefinition(
-      name: '蜂蜜金黄',
-      description: '明亮温暖，但保持文字清晰',
+    MerchantThemePreset.honeyGold => MerchantThemeDefinition(
+      name: uiStrings.honeyGold,
+      description: uiStrings.aBrightWarmPalette,
       seed: Color(0xFFD99000),
       secondary: Color(0xFFED6A24),
       tertiary: Color(0xFF008E83),
     ),
-    MerchantThemePreset.sunset => const MerchantThemeDefinition(
-      name: '日落橙黄',
-      description: '更活跃的橙黄组合',
+    MerchantThemePreset.sunset => MerchantThemeDefinition(
+      name: uiStrings.sunsetOrange,
+      description: uiStrings.aVividOrangeAndYellowPalette,
       seed: Color(0xFFF06A24),
       secondary: Color(0xFFF2C037),
       tertiary: Color(0xFF0097A7),
     ),
-    MerchantThemePreset.lagoon => const MerchantThemeDefinition(
-      name: '清爽湖青',
-      description: '饮品、日用品与轻食更清爽',
+    MerchantThemePreset.lagoon => MerchantThemeDefinition(
+      name: uiStrings.lakeTeal,
+      description: uiStrings.forDrinksEverydayGoodsAndSnacks,
       seed: Color(0xFF008C95),
       secondary: Color(0xFF68A83C),
       tertiary: Color(0xFFE87817),
     ),
-    MerchantThemePreset.freshGreen => const MerchantThemeDefinition(
-      name: '鲜蔬青绿',
-      description: '自然、可靠，适合生鲜与便利店',
+    MerchantThemePreset.freshGreen => MerchantThemeDefinition(
+      name: uiStrings.leafGreen,
+      description: uiStrings.forGroceriesAndConvenienceStores,
       seed: Color(0xFF318B45),
       secondary: Color(0xFFE2A400),
       tertiary: Color(0xFF009AA6),

@@ -1,3 +1,5 @@
+import '../../l10n/ui_strings.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -93,23 +95,27 @@ class _MarketingScreenState extends ConsumerState<MarketingScreen> {
 
   Future<void> _deletePromotion(PromotionEvent event, int adCount) async {
     if (adCount > 0) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('请先删除这条促销下的广告，再删除促销。')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(uiStrings.deleteTheLinkedAdsBeforeDeleting)),
+      );
       return;
     }
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('删除促销事件？'),
-        content: Text('「${event.displayTitle}」将从本地演示数据中移除。'),
+        title: Text(UiStrings.of(context)!.deletePromotion),
+        content: Text(
+          UiStrings.of(context)!
+              .willBeDeletedFromTheLocal2((event.displayTitle).toString()),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('取消'),
+            child: Text(UiStrings.of(context)!.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('删除'),
+            child: Text(UiStrings.of(context)!.delete),
           ),
         ],
       ),
@@ -134,16 +140,16 @@ class _MarketingScreenState extends ConsumerState<MarketingScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('删除广告预览？'),
-        content: const Text('这只会移除本机的演示广告，不会影响线上内容。'),
+        title: Text(UiStrings.of(context)!.deleteAdPreview),
+        content: Text(UiStrings.of(context)!.thisDeletesTheDemoAdOn),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('取消'),
+            child: Text(UiStrings.of(context)!.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('删除'),
+            child: Text(UiStrings.of(context)!.delete),
           ),
         ],
       ),
@@ -161,7 +167,9 @@ class _MarketingScreenState extends ConsumerState<MarketingScreen> {
     final marketing = state.marketing;
     final catalog = state.catalog;
     if (marketing == null || catalog == null) {
-      return const Center(child: Text('营销数据暂不可用'));
+      return Center(
+        child: Text(UiStrings.of(context)!.marketingDataUnavailable),
+      );
     }
     final promotions = [...marketing.promotions]
       ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
@@ -187,10 +195,13 @@ class _MarketingScreenState extends ConsumerState<MarketingScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('营销工作台', style: Theme.of(context).textTheme.headlineSmall),
+              Text(
+                UiStrings.of(context)!.marketingWorkspace,
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
               const SizedBox(height: 6),
               Text(
-                '先建立促销事件，再为选中的促销配置广告。当前内容仅保存在本机，不会发布到学生端。',
+                UiStrings.of(context)!.createAPromotionThenAddAds,
                 style: TextStyle(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
@@ -216,7 +227,8 @@ class _MarketingScreenState extends ConsumerState<MarketingScreen> {
                     ),
                     WorkspaceResizeHandle(
                       key: const Key('promotion-resize-handle'),
-                      tooltip: '拖动调整促销列表宽度，双击恢复自动宽度',
+                      tooltip: UiStrings.of(context)!
+                          .dragToResizeThePromotionList,
                       height: 360,
                       onDrag: (delta) =>
                           _updateListWidth(delta, constraints.maxWidth),
@@ -262,14 +274,17 @@ class _MarketingScreenState extends ConsumerState<MarketingScreen> {
                 color: Theme.of(context).colorScheme.primary,
               ),
               const SizedBox(height: 12),
-              Text('从一条促销开始', style: Theme.of(context).textTheme.titleLarge),
+              Text(
+                uiStrings.startWithAPromotion,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
               const SizedBox(height: 6),
-              const Text('建好促销后，这里就能添加与它关联的广告。'),
+              Text(uiStrings.afterCreatingAPromotionYouCan),
               const SizedBox(height: 16),
               FilledButton.icon(
                 onPressed: () => _editPromotion(),
                 icon: const Icon(Icons.add_rounded),
-                label: const Text('新建促销'),
+                label: Text(uiStrings.newPromotion),
               ),
             ],
           ),
@@ -285,7 +300,7 @@ class _MarketingScreenState extends ConsumerState<MarketingScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '促销详情',
+            uiStrings.promotionDetails,
             style: Theme.of(context).textTheme.labelMedium
                 ?.copyWith(color: scheme.onSurfaceVariant),
           ),
@@ -296,13 +311,20 @@ class _MarketingScreenState extends ConsumerState<MarketingScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            '${product?.productName ?? (event.productId == null ? '全店促销' : '关联商品已移除')}  ·  ${event.statusAt(DateTime.now())}',
+            '${product?.productName ?? (event.productId == null ? uiStrings.storewidePromotion : uiStrings.theLinkedProductWasRemoved)}  ·  ${event.statusAt(DateTime.now())}',
             style: TextStyle(color: scheme.onSurfaceVariant),
           ),
           const SizedBox(height: 12),
-          Text('开始：${_dateFormat.format(event.startTime)}'),
           Text(
-            '结束：${event.endTime == null ? '长期有效' : _dateFormat.format(event.endTime!)}',
+            uiStrings.starts((_dateFormat.format(event.startTime)).toString()),
+          ),
+          Text(
+            uiStrings.ends(
+              (event.endTime == null
+                      ? uiStrings.noEndDate
+                      : _dateFormat.format(event.endTime!))
+                  .toString(),
+            ),
           ),
           const SizedBox(height: 12),
           Wrap(
@@ -311,12 +333,12 @@ class _MarketingScreenState extends ConsumerState<MarketingScreen> {
               OutlinedButton.icon(
                 onPressed: () => _editPromotion(event),
                 icon: const Icon(Icons.edit_outlined),
-                label: const Text('编辑促销'),
+                label: Text(uiStrings.editPromotion),
               ),
               TextButton.icon(
                 onPressed: () => _deletePromotion(event, ads.length),
                 icon: const Icon(Icons.delete_outline_rounded),
-                label: const Text('删除促销'),
+                label: Text(uiStrings.deletePromotion2),
               ),
             ],
           ),
@@ -327,7 +349,7 @@ class _MarketingScreenState extends ConsumerState<MarketingScreen> {
             children: [
               Expanded(
                 child: Text(
-                  '关联广告',
+                  uiStrings.linkedAds,
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
               ),
@@ -335,13 +357,13 @@ class _MarketingScreenState extends ConsumerState<MarketingScreen> {
                 key: const Key('marketing-add-ad'),
                 onPressed: () => _editAd(event),
                 icon: const Icon(Icons.add_rounded),
-                label: const Text('添加广告'),
+                label: Text(uiStrings.addAd),
               ),
             ],
           ),
           const SizedBox(height: 6),
           Text(
-            '每条广告都属于当前促销。仅使用内置素材进行本地预览。',
+            uiStrings.previewBuiltInAdCreativesFor,
             style: TextStyle(color: scheme.onSurfaceVariant),
           ),
           const SizedBox(height: 14),
@@ -352,7 +374,7 @@ class _MarketingScreenState extends ConsumerState<MarketingScreen> {
                 color: scheme.surfaceContainer,
                 borderRadius: BorderRadius.circular(16),
               ),
-              child: const Center(child: Text('还没有关联广告。可先添加一张小广告或横幅广告。')),
+              child: Center(child: Text(uiStrings.noLinkedAdsYetAddA)),
             )
           else
             for (final ad in ads) ...[
@@ -389,7 +411,7 @@ class _WorkflowNote extends StatelessWidget {
         children: [
           Icon(Icons.route_rounded, color: scheme.onPrimaryContainer),
           Text(
-            '建立促销事件',
+            UiStrings.of(context)!.createPromotion,
             style: TextStyle(
               color: scheme.onPrimaryContainer,
               fontWeight: FontWeight.w700,
@@ -401,7 +423,9 @@ class _WorkflowNote extends StatelessWidget {
             color: scheme.onPrimaryContainer,
           ),
           Text(
-            hasPromotion ? '为选中的促销配置广告' : '选择促销后配置广告',
+            hasPromotion
+                ? UiStrings.of(context)!.manageAdsForThisPromotion
+                : UiStrings.of(context)!.selectAPromotionToManageAds,
             style: TextStyle(color: scheme.onPrimaryContainer),
           ),
         ],
@@ -445,13 +469,13 @@ class _PromotionList extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  '促销事件',
+                  UiStrings.of(context)!.promotions,
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
               ),
               IconButton.filledTonal(
                 key: const Key('marketing-add-promotion'),
-                tooltip: '新建促销',
+                tooltip: UiStrings.of(context)!.newPromotion,
                 onPressed: onAdd,
                 icon: const Icon(Icons.add_rounded),
               ),
@@ -459,14 +483,17 @@ class _PromotionList extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            '${promotions.length} 条本地促销',
+            UiStrings.of(context)!
+                .localPromotionOtherLocalPromotions(promotions.length),
             style: TextStyle(color: scheme.onSurfaceVariant),
           ),
           const SizedBox(height: 14),
           if (promotions.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 20),
-              child: Center(child: Text('还没有促销事件')),
+              child: Center(
+                child: Text(UiStrings.of(context)!.noPromotionsYet),
+              ),
             )
           else
             for (final event in promotions) ...[
@@ -492,7 +519,7 @@ class _PromotionList extends StatelessWidget {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          '${event.productId == null ? '全店' : catalog.productById(event.productId!)?.productName ?? '商品已移除'} · ${event.statusAt(DateTime.now())}',
+                          '${event.productId == null ? UiStrings.of(context)!.storewide : catalog.productById(event.productId!)?.productName ?? UiStrings.of(context)!.productRemoved} · ${event.statusAt(DateTime.now())}',
                           style: Theme.of(context).textTheme.bodySmall
                               ?.copyWith(color: scheme.onSurfaceVariant),
                         ),
@@ -542,24 +569,27 @@ class _AdCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  ad.type == 'S' ? '小广告 · 1:1' : '横幅广告 · 3:1',
+                  ad.type == 'S'
+                      ? UiStrings.of(context)!.smallAd
+                      : UiStrings.of(context)!.bannerAd,
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  '${ad.statusAt(DateTime.now())} · 本地预览',
+                  UiStrings.of(context)!
+                      .localPreview((ad.statusAt(DateTime.now())).toString()),
                   style: TextStyle(color: scheme.onSurfaceVariant),
                 ),
               ],
             ),
           ),
           IconButton(
-            tooltip: '编辑广告',
+            tooltip: UiStrings.of(context)!.editAd,
             onPressed: onEdit,
             icon: const Icon(Icons.edit_outlined),
           ),
           IconButton(
-            tooltip: '删除广告',
+            tooltip: UiStrings.of(context)!.deleteAd,
             onPressed: onDelete,
             icon: const Icon(Icons.delete_outline_rounded),
           ),
@@ -610,7 +640,7 @@ class _PromotionDialogState extends ConsumerState<_PromotionDialog> {
     final start = _parseDate(_start.text);
     final end = _end.text.trim().isEmpty ? null : _parseDate(_end.text);
     if (start == null || (_end.text.trim().isNotEmpty && end == null)) {
-      setState(() => _error = '请按 YYYY-MM-DD HH:mm 填写有效时间');
+      setState(() => _error = uiStrings.enterAValidDateAndTime);
       return;
     }
     final draft = PromotionDraft(
@@ -639,7 +669,11 @@ class _PromotionDialogState extends ConsumerState<_PromotionDialog> {
   Widget build(BuildContext context) {
     final catalog = ref.watch(appControllerProvider).catalog!;
     return AlertDialog(
-      title: Text(widget.event == null ? '新建促销事件' : '编辑促销事件'),
+      title: Text(
+        widget.event == null
+            ? UiStrings.of(context)!.newPromotion2
+            : UiStrings.of(context)!.editPromotion2,
+      ),
       content: SizedBox(
         width: 520,
         child: SingleChildScrollView(
@@ -647,15 +681,15 @@ class _PromotionDialogState extends ConsumerState<_PromotionDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('促销先于广告建立；保存后可在详情中添加广告。'),
+              Text(UiStrings.of(context)!.saveThisPromotionToAddAds),
               const SizedBox(height: 18),
               TextField(
                 key: const Key('promotion-rule'),
                 controller: _rule,
                 maxLines: 2,
-                decoration: const InputDecoration(
-                  labelText: '促销规则',
-                  hintText: '例如：早餐组合立减 3 元',
+                decoration: InputDecoration(
+                  labelText: UiStrings.of(context)!.promotionTerms,
+                  hintText: UiStrings.of(context)!.eGSaveCnOnA,
                 ),
               ),
               const SizedBox(height: 12),
@@ -664,11 +698,13 @@ class _PromotionDialogState extends ConsumerState<_PromotionDialog> {
                 initialValue: catalog.productById(_productId ?? -1) == null
                     ? null
                     : _productId,
-                decoration: const InputDecoration(labelText: '关联商品'),
+                decoration: InputDecoration(
+                  labelText: UiStrings.of(context)!.linkedProduct,
+                ),
                 items: [
-                  const DropdownMenuItem<int?>(
+                  DropdownMenuItem<int?>(
                     value: null,
-                    child: Text('全店促销'),
+                    child: Text(UiStrings.of(context)!.storewidePromotion),
                   ),
                   for (final product in catalog.products)
                     DropdownMenuItem<int?>(
@@ -682,8 +718,8 @@ class _PromotionDialogState extends ConsumerState<_PromotionDialog> {
               TextField(
                 key: const Key('promotion-start'),
                 controller: _start,
-                decoration: const InputDecoration(
-                  labelText: '开始时间',
+                decoration: InputDecoration(
+                  labelText: UiStrings.of(context)!.startTime,
                   hintText: 'YYYY-MM-DD HH:mm',
                 ),
               ),
@@ -691,8 +727,8 @@ class _PromotionDialogState extends ConsumerState<_PromotionDialog> {
               TextField(
                 key: const Key('promotion-end'),
                 controller: _end,
-                decoration: const InputDecoration(
-                  labelText: '结束时间（留空表示长期有效）',
+                decoration: InputDecoration(
+                  labelText: UiStrings.of(context)!.endTimeBlankForNoEnd,
                   hintText: 'YYYY-MM-DD HH:mm',
                 ),
               ),
@@ -710,12 +746,12 @@ class _PromotionDialogState extends ConsumerState<_PromotionDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('取消'),
+          child: Text(UiStrings.of(context)!.cancel),
         ),
         FilledButton(
           key: const Key('promotion-save'),
           onPressed: _save,
-          child: const Text('保存促销'),
+          child: Text(UiStrings.of(context)!.savePromotion),
         ),
       ],
     );
@@ -766,7 +802,7 @@ class _AdvertisementDialogState extends ConsumerState<_AdvertisementDialog> {
     final start = _parseDate(_start.text);
     final end = _end.text.trim().isEmpty ? null : _parseDate(_end.text);
     if (start == null || (_end.text.trim().isNotEmpty && end == null)) {
-      setState(() => _error = '请按 YYYY-MM-DD HH:mm 填写有效时间');
+      setState(() => _error = uiStrings.enterAValidDateAndTime);
       return;
     }
     final draft = AdvertisementDraft(
@@ -796,7 +832,11 @@ class _AdvertisementDialogState extends ConsumerState<_AdvertisementDialog> {
   Widget build(BuildContext context) {
     final images = _type == 'S' ? _smallImages : _largeImages;
     return AlertDialog(
-      title: Text(widget.ad == null ? '添加关联广告' : '编辑关联广告'),
+      title: Text(
+        widget.ad == null
+            ? UiStrings.of(context)!.addLinkedAd
+            : UiStrings.of(context)!.editLinkedAd,
+      ),
       content: SizedBox(
         width: 540,
         child: SingleChildScrollView(
@@ -804,15 +844,24 @@ class _AdvertisementDialogState extends ConsumerState<_AdvertisementDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('关联促销：${widget.event.displayTitle}'),
+              Text(
+                UiStrings.of(context)!
+                    .linkedPromotion((widget.event.displayTitle).toString()),
+              ),
               const SizedBox(height: 4),
-              const Text('此处仅供本地预览，不上传图片、不发布广告。'),
+              Text(UiStrings.of(context)!.thisAdIsALocalPreview),
               const SizedBox(height: 18),
               SegmentedButton<String>(
                 key: const Key('ad-type'),
-                segments: const [
-                  ButtonSegment(value: 'S', label: Text('小广告 1:1')),
-                  ButtonSegment(value: 'L', label: Text('横幅 3:1')),
+                segments: [
+                  ButtonSegment(
+                    value: 'S',
+                    label: Text(UiStrings.of(context)!.smallAd2),
+                  ),
+                  ButtonSegment(
+                    value: 'L',
+                    label: Text(UiStrings.of(context)!.banner),
+                  ),
                 ],
                 selected: {_type},
                 onSelectionChanged: (value) => setState(() {
@@ -821,7 +870,10 @@ class _AdvertisementDialogState extends ConsumerState<_AdvertisementDialog> {
                 }),
               ),
               const SizedBox(height: 14),
-              Text('内置演示素材', style: Theme.of(context).textTheme.titleMedium),
+              Text(
+                UiStrings.of(context)!.builtInDemoCreatives,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 10,
@@ -854,8 +906,8 @@ class _AdvertisementDialogState extends ConsumerState<_AdvertisementDialog> {
               TextField(
                 key: const Key('ad-start'),
                 controller: _start,
-                decoration: const InputDecoration(
-                  labelText: '开始时间',
+                decoration: InputDecoration(
+                  labelText: UiStrings.of(context)!.startTime,
                   hintText: 'YYYY-MM-DD HH:mm',
                 ),
               ),
@@ -863,8 +915,8 @@ class _AdvertisementDialogState extends ConsumerState<_AdvertisementDialog> {
               TextField(
                 key: const Key('ad-end'),
                 controller: _end,
-                decoration: const InputDecoration(
-                  labelText: '结束时间（可留空）',
+                decoration: InputDecoration(
+                  labelText: UiStrings.of(context)!.endTimeOptional,
                   hintText: 'YYYY-MM-DD HH:mm',
                 ),
               ),
@@ -882,12 +934,12 @@ class _AdvertisementDialogState extends ConsumerState<_AdvertisementDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('取消'),
+          child: Text(UiStrings.of(context)!.cancel),
         ),
         FilledButton(
           key: const Key('ad-save'),
           onPressed: _save,
-          child: const Text('保存广告预览'),
+          child: Text(UiStrings.of(context)!.saveAdPreview),
         ),
       ],
     );

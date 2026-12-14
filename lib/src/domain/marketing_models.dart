@@ -1,3 +1,5 @@
+import '../../l10n/ui_strings.dart';
+
 import 'dart:convert';
 
 import 'models.dart';
@@ -6,7 +8,8 @@ DateTime _requiredDate(Object? value, String field) {
   final parsed = DateTime.tryParse(
     value?.toString().replaceFirst(' ', 'T') ?? '',
   );
-  if (parsed == null) throw FormatException('$field 不是有效时间');
+  if (parsed == null)
+    throw FormatException(uiStrings.isNotAValidDateAnd((field).toString()));
   return parsed;
 }
 
@@ -15,7 +18,8 @@ DateTime? _optionalDate(Object? value, String field) =>
 
 int _requiredId(Object? value, String field) {
   final parsed = value is int ? value : int.tryParse(value?.toString() ?? '');
-  if (parsed == null || parsed < 1) throw FormatException('$field 必须是正整数');
+  if (parsed == null || parsed < 1)
+    throw FormatException(uiStrings.mustBeAPositiveInteger((field).toString()));
   return parsed;
 }
 
@@ -23,10 +27,14 @@ int? _optionalId(Object? value, String field) =>
     value == null ? null : _requiredId(value, field);
 
 List<Map<String, dynamic>> _objects(Object? value, String field) {
-  if (value is! List) throw FormatException('$field 必须是数组');
+  if (value is! List)
+    throw FormatException(uiStrings.mustBeAnArray((field).toString()));
   return value
       .map((item) {
-        if (item is! Map) throw FormatException('$field 内必须是对象');
+        if (item is! Map)
+          throw FormatException(
+            uiStrings.mustContainObjects((field).toString()),
+          );
         return Map<String, dynamic>.from(item);
       })
       .toList(growable: false);
@@ -51,13 +59,14 @@ class PromotionEvent {
   final DateTime createdAt;
   final DateTime updatedAt;
 
-  String get displayTitle =>
-      saleRule?.trim().isNotEmpty == true ? saleRule!.trim() : '促销活动';
+  String get displayTitle => saleRule?.trim().isNotEmpty == true
+      ? saleRule!.trim()
+      : uiStrings.promotion;
 
   String statusAt(DateTime now) {
-    if (startTime.isAfter(now)) return '未开始';
-    if (endTime != null && endTime!.isBefore(now)) return '已结束';
-    return '进行中';
+    if (startTime.isAfter(now)) return uiStrings.upcoming;
+    if (endTime != null && endTime!.isBefore(now)) return uiStrings.ended;
+    return uiStrings.active;
   }
 
   factory PromotionEvent.fromJson(Map<String, dynamic> json) => PromotionEvent(
@@ -96,12 +105,13 @@ class PromotionDraft {
 
   Map<String, String> validationErrors(CatalogSnapshot catalog) {
     final errors = <String, String>{};
-    if (saleRule.trim().isEmpty) errors['saleRule'] = '请输入促销规则';
+    if (saleRule.trim().isEmpty)
+      errors['saleRule'] = uiStrings.enterThePromotionTerms;
     if (productId != null && catalog.productById(productId!) == null) {
-      errors['productID'] = '所选商品不存在';
+      errors['productID'] = uiStrings.theSelectedProductDoesNotExist;
     }
     if (endTime != null && !endTime!.isAfter(startTime)) {
-      errors['endTime'] = '结束时间必须晚于开始时间';
+      errors['endTime'] = uiStrings.endTimeMustBeAfterStart;
     }
     return errors;
   }
@@ -140,19 +150,19 @@ class Advertisement {
   final DateTime updatedAt;
 
   String statusAt(DateTime now) {
-    if (startTime.isAfter(now)) return '未开始';
-    if (endTime != null && endTime!.isBefore(now)) return '已结束';
-    return '预览时段内';
+    if (startTime.isAfter(now)) return uiStrings.upcoming;
+    if (endTime != null && endTime!.isBefore(now)) return uiStrings.ended;
+    return uiStrings.inPreviewPeriod;
   }
 
   factory Advertisement.fromJson(Map<String, dynamic> json) {
     final type = json['type'];
     final img = json['img'];
     if (type != 'S' && type != 'L') {
-      throw const FormatException('type 必须是 S 或 L');
+      throw FormatException(uiStrings.typeMustBeSOrL);
     }
     if (img is! String || img.trim().isEmpty) {
-      throw const FormatException('img 必须是非空字符串');
+      throw FormatException(uiStrings.imageMustBeANonEmpty);
     }
     return Advertisement(
       adId: _requiredId(json['adID'], 'adID'),
@@ -199,13 +209,13 @@ class AdvertisementDraft {
     final errors = <String, String>{};
     final promotion = snapshot.promotionById(saleId);
     if (promotion == null) {
-      errors['saleID'] = '关联促销不存在';
+      errors['saleID'] = uiStrings.theLinkedPromotionDoesNotExist;
       return errors;
     }
-    if (type != 'S' && type != 'L') errors['type'] = '广告尺寸必须是 S 或 L';
-    if (img.trim().isEmpty) errors['img'] = '请选择演示图片';
+    if (type != 'S' && type != 'L') errors['type'] = uiStrings.adSizeMustBeSOr;
+    if (img.trim().isEmpty) errors['img'] = uiStrings.chooseADemoImage;
     if (endTime != null && !endTime!.isAfter(startTime)) {
-      errors['endTime'] = '结束时间必须晚于开始时间';
+      errors['endTime'] = uiStrings.endTimeMustBeAfterStart;
     }
     if (startTime.isBefore(promotion.startTime) ||
         (promotion.endTime != null && startTime.isAfter(promotion.endTime!)) ||
@@ -213,7 +223,7 @@ class AdvertisementDraft {
         (endTime != null &&
             promotion.endTime != null &&
             endTime!.isAfter(promotion.endTime!))) {
-      errors['period'] = '广告时段需包含在促销时段内';
+      errors['period'] = uiStrings.theAdMustRunWithinThe;
     }
     return errors;
   }
@@ -245,7 +255,8 @@ class MarketingSnapshot {
 
   factory MarketingSnapshot.fromJsonString(String source) {
     final decoded = jsonDecode(source);
-    if (decoded is! Map) throw const FormatException('营销数据根节点必须是对象');
+    if (decoded is! Map)
+      throw FormatException(uiStrings.marketingDataMustBeAJson);
     final json = Map<String, dynamic>.from(decoded);
     final snapshot = MarketingSnapshot(
       promotions: _objects(
@@ -260,7 +271,7 @@ class MarketingSnapshot {
     if (snapshot.advertisements.any(
       (ad) => snapshot.promotionById(ad.saleId) == null,
     )) {
-      throw const FormatException('广告引用的促销不存在');
+      throw FormatException(uiStrings.thisAdReferencesAMissingPromotion);
     }
     return snapshot;
   }

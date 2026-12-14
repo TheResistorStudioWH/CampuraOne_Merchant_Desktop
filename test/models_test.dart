@@ -2,6 +2,7 @@ import 'package:campura_one_merchant/src/domain/models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   group('Product JSON', () {
     test('解析服务器字段、字符串 DECIMAL 和可空字段', () {
       final product = Product.fromJson({
